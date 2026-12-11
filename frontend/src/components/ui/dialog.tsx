@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CloseIcon } from "./icons";
 
 interface DialogProps {
   title: string;
@@ -28,18 +29,18 @@ export function Dialog({ title, onClose, children }: DialogProps) {
       onClick={(event) => {
         if (event.target === ref.current) ref.current.close();
       }}
-      className="m-auto w-full max-w-md rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-0 text-foreground shadow-2xl shadow-black/20 backdrop:bg-sidebar/50 backdrop:backdrop-blur-[2px]"
     >
-      <div className="p-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
+      <div className="p-6 md:p-7">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h2 className="font-display text-xl font-semibold tracking-tight">{title}</h2>
           <button
             type="button"
             onClick={() => ref.current?.close()}
             aria-label="Cerrar"
-            className="rounded-md px-2 text-xl leading-none text-muted hover:text-foreground"
+            className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
           >
-            ×
+            <CloseIcon />
           </button>
         </div>
         {children}

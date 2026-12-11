@@ -1,29 +1,41 @@
 import { useId } from "react";
+import { cn } from "@/lib/cn";
 
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
+  /** Texto fijo antes del valor, por ejemplo "$". */
+  prefix?: string;
 }
 
 /** Input con su etiqueta y mensaje de error. */
-export function Field({ label, error, ...props }: FieldProps) {
+export function Field({ label, error, prefix, className, ...props }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className="rounded-md border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 aria-invalid:border-red-500"
-        {...props}
-      />
+      <div
+        className={cn(
+          "flex h-11 items-center rounded-lg border bg-surface transition-colors",
+          "focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/15",
+          error ? "border-danger" : "border-border",
+        )}
+      >
+        {prefix && <span className="pl-3 text-muted">{prefix}</span>}
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-muted/60"
+          {...props}
+        />
+      </div>
       {error && (
-        <p id={errorId} className="text-xs text-red-600">
+        <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
       )}

@@ -8,6 +8,7 @@ import { PlusIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { loadDemoProducts, productsStore, useProducts } from "../store";
 import type { Product } from "../types";
+import { InventorySummary } from "./inventory-summary";
 import { ProductForm, type ProductFormValues } from "./product-form";
 import { ProductsTable } from "./products-table";
 
@@ -61,7 +62,10 @@ export function ProductosView() {
           }
         />
       ) : (
-        <ProductsTable products={products} onEdit={setForm} onDelete={handleDelete} />
+        <>
+          <InventorySummary products={products} />
+          <ProductsTable products={products} onEdit={setForm} onDelete={handleDelete} />
+        </>
       )}
 
       {form !== null && (
