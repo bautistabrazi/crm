@@ -1,14 +1,55 @@
-import { PageHeader } from "@/components/ui/page-header";
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { productsStore, useProducts } from "../store";
+import type { Product } from "../types";
+import { ProductForm, type ProductFormValues } from "./product-form";
+import { ProductsTable } from "./products-table";
+
+/** null = cerrado, "new" = creando, Product = editando ese producto. */
+type FormState = null | "new" | Product;
 
 export function ProductosView() {
+  const products = useProducts();
+  const [form, setForm] = useState<FormState>(null);
+
+  const editing = form !== null && form !== "new" ? form : undefined;
+
+  function handleSubmit(values: ProductFormValues) {
+    if (editing) productsStore.update(editing.id, values);
+    else productsStore.create(values);
+    setForm(null);
+  }
+
+  function handleDelete(product: Product) {
+    if (window.confirm(`¿Eliminar "${product.name}"? Esta acción no se puede deshacer.`)) {
+      productsStore.remove(product.id);
+    }
+  }
+
   return (
     <>
       <PageHeader
         title="Productos"
-        description="Catálogo, precios, costos y stock."
+        description="Catálogo, precios y stock."
+        actions={<Button onClick={() => setForm("new")}>Nuevo producto</Button>}
       />
-      <EmptyState message="Todavía no hay productos cargados." />
+
+      {products.length === 0 ? (
+        <EmptyState message="Todavía no hay productos cargados." />
+      ) : (
+        <ProductsTable products={products} onEdit={setForm} onDelete={handleDelete} />
+      )}
+
+      {form !== null && (
+        <Dialog title={editing ? "Editar producto" : "Nuevo producto"} onClose={() => setForm(null)}>
+          <ProductForm product={editing} onSubmit={handleSubmit} onCancel={() => setForm(null)} />
+        </Dialog>
+      )}
     </>
   );
 }

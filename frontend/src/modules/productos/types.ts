@@ -3,16 +3,16 @@ import type { BaseEntity, ID } from "@/types/common";
 export type ProductUnit = "unidad" | "kg" | "litro" | "metro" | "servicio";
 
 export interface Product extends BaseEntity {
-  sku?: string;
   name: string;
+  price: number;
+  stock: number;
+  // Campos previstos para próximas versiones del módulo.
+  sku?: string;
   description?: string;
   category?: string;
-  price: number;
-  cost: number;
-  stock: number;
-  /** Cuando el stock baja de este valor se muestra una alerta. */
-  minStock: number;
-  unit: ProductUnit;
+  cost?: number;
+  /** Cuando el stock baja de este valor se mostrará una alerta. */
+  minStock?: number;
+  unit?: ProductUnit;
   supplierId?: ID;
-  active: boolean;
 }
