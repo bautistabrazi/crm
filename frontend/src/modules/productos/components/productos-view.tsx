@@ -6,7 +6,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PlusIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
-import { productsStore, useProducts } from "../store";
+import { loadDemoProducts, productsStore, useProducts } from "../store";
 import type { Product } from "../types";
 import { ProductForm, type ProductFormValues } from "./product-form";
 import { ProductsTable } from "./products-table";
@@ -49,10 +49,15 @@ export function ProductosView() {
         <EmptyState
           message="Todavía no hay productos cargados."
           actions={
-            <Button onClick={() => setForm("new")}>
-              <PlusIcon />
-              Agregar producto
-            </Button>
+            <>
+              <Button onClick={() => setForm("new")}>
+                <PlusIcon />
+                Agregar producto
+              </Button>
+              <Button variant="secondary" onClick={loadDemoProducts}>
+                Cargar productos de ejemplo
+              </Button>
+            </>
           }
         />
       ) : (
@@ -60,7 +65,10 @@ export function ProductosView() {
       )}
 
       {form !== null && (
-        <Dialog title={editing ? "Editar producto" : "Nuevo producto"} onClose={() => setForm(null)}>
+        <Dialog
+          title={editing ? "Editar producto" : "Nuevo producto"}
+          onClose={() => setForm(null)}
+        >
           <ProductForm product={editing} onSubmit={handleSubmit} onCancel={() => setForm(null)} />
         </Dialog>
       )}

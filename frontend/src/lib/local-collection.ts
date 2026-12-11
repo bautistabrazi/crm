@@ -9,11 +9,24 @@ export interface LocalCollection<T extends BaseEntity> {
   getServerSnapshot(): T[];
   subscribe(listener: () => void): () => void;
   create(data: NewEntity<T>): T;
+  createMany(data: NewEntity<T>[]): void;
   update(id: ID, changes: Partial<NewEntity<T>>): void;
   remove(id: ID): void;
 }
 
 const EMPTY: never[] = [];
+
+interface LocalCollectionOptions<T extends BaseEntity> {
+  /**
+   * Datos iniciales que se guardan la primera vez que se abre la colección
+   * en este navegador (si después se borran, no se vuelven a cargar solos).
+   */
+  seed?: () => NewEntity<T>[];
+}
+
+function stamp<T extends BaseEntity>(data: NewEntity<T>, now: string): T {
+  return { ...data, id: crypto.randomUUID(), createdAt: now, updatedAt: now } as T;
+}
 
 /**
  * Colección guardada en el localStorage del navegador.
@@ -27,6 +40,7 @@ const EMPTY: never[] = [];
  */
 export function createLocalCollection<T extends BaseEntity>(
   storageKey: string,
+  options: LocalCollectionOptions<T> = {},
 ): LocalCollection<T> {
   let cache: T[] | null = null;
   const listeners = new Set<() => void>();
@@ -35,6 +49,12 @@ export function createLocalCollection<T extends BaseEntity>(
     if (cache) return cache;
     try {
       const raw = window.localStorage.getItem(storageKey);
+      if (raw === null && options.seed) {
+        const now = new Date().toISOString();
+        cache = options.seed().map((data) => stamp<T>(data, now));
+        window.localStorage.setItem(storageKey, JSON.stringify(cache));
+        return cache;
+      }
       const parsed: unknown = raw ? JSON.parse(raw) : [];
       cache = Array.isArray(parsed) ? (parsed as T[]) : [];
     } catch {
@@ -70,10 +90,14 @@ export function createLocalCollection<T extends BaseEntity>(
     },
 
     create(data) {
-      const now = new Date().toISOString();
-      const item = { ...data, id: crypto.randomUUID(), createdAt: now, updatedAt: now } as T;
+      const item = stamp<T>(data, new Date().toISOString());
       write([...read(), item]);
       return item;
+    },
+
+    createMany(data) {
+      const now = new Date().toISOString();
+      write([...read(), ...data.map((item) => stamp<T>(item, now))]);
     },
 
     update(id, changes) {
