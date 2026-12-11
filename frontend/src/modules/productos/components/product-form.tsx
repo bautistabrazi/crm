@@ -67,6 +67,7 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
           onChange={(e) => setPrice(e.target.value)}
           error={errors.price}
           placeholder="0"
+          prefix="$"
         />
         <Field
           label="Stock"
@@ -77,7 +78,7 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
           placeholder="0"
         />
       </div>
-      <div className="mt-2 flex justify-end gap-2">
+      <div className="mt-3 flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>
           Cancelar
         </Button>
