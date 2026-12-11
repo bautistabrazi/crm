@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PlusIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { productsStore, useProducts } from "../store";
 import type { Product } from "../types";
@@ -36,11 +37,24 @@ export function ProductosView() {
       <PageHeader
         title="Productos"
         description="Catálogo, precios y stock."
-        actions={<Button onClick={() => setForm("new")}>Nuevo producto</Button>}
+        actions={
+          <Button onClick={() => setForm("new")}>
+            <PlusIcon />
+            Nuevo producto
+          </Button>
+        }
       />
 
       {products.length === 0 ? (
-        <EmptyState message="Todavía no hay productos cargados." />
+        <EmptyState
+          message="Todavía no hay productos cargados."
+          actions={
+            <Button onClick={() => setForm("new")}>
+              <PlusIcon />
+              Agregar producto
+            </Button>
+          }
+        />
       ) : (
         <ProductsTable products={products} onEdit={setForm} onDelete={handleDelete} />
       )}
