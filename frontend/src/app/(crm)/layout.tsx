@@ -1,0 +1,11 @@
+import { Sidebar } from "@/components/layout/sidebar";
+
+/** Estructura común a todas las pantallas del CRM: menú lateral + contenido. */
+export default function CrmLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-full flex-1 flex-col md:flex-row">
+      <Sidebar />
+      <main className="flex-1 px-4 py-6 md:px-10 md:py-8">{children}</main>
+    </div>
+  );
+}
