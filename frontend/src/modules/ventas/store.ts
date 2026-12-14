@@ -1,0 +1,81 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { createLocalCollection, type NewEntity } from "@/lib/local-collection";
+import { contactsStore } from "@/modules/contactos";
+import { productsStore } from "@/modules/productos";
+import type { ID } from "@/types/common";
+import { stockUsage } from "./calc";
+import { buildDemoSales } from "./demo-data";
+import type { Sale } from "./types";
+
+// Por ahora, la primera visita carga ventas de ejemplo para poder probar.
+// Las de ejemplo no descuentan stock. Quitar `seed` al usar datos reales.
+const collection = createLocalCollection<Sale>("crm.ventas", {
+  seed: () => buildDemoSales(productsStore.getAll(), contactsStore.getAll()),
+});
+
+/** Datos de una venta tal como los carga el formulario (el número lo pone el store). */
+export type SaleInput = Omit<NewEntity<Sale>, "number">;
+
+/**
+ * Ajusta el stock de los productos según cómo cambia una venta.
+ * `before` es la venta como estaba y `after` como queda (undefined = no existe).
+ */
+function syncStock(before: Sale | NewEntity<Sale> | undefined, after: SaleInput | undefined) {
+  const previous = stockUsage(before);
+  const next = stockUsage(after);
+  const ids = new Set<ID>([...previous.keys(), ...next.keys()]);
+
+  for (const id of ids) {
+    const delta = (next.get(id) ?? 0) - (previous.get(id) ?? 0);
+    if (delta === 0) continue;
+    const product = productsStore.getAll().find((p) => p.id === id);
+    if (product) productsStore.update(id, { stock: product.stock - delta });
+  }
+}
+
+/** Ventas guardadas. Al crear, editar o eliminar, el stock de productos se actualiza. */
+export const salesStore = {
+  getAll: collection.getAll,
+  getServerSnapshot: collection.getServerSnapshot,
+  subscribe: collection.subscribe,
+
+  create(data: SaleInput): Sale {
+    const number = Math.max(0, ...collection.getAll().map((s) => s.number)) + 1;
+    syncStock(undefined, data);
+    return collection.create({ ...data, number });
+  },
+
+  update(id: ID, data: SaleInput) {
+    const current = collection.getAll().find((s) => s.id === id);
+    if (!current) return;
+    syncStock(current, data);
+    collection.update(id, data);
+  },
+
+  /** Elimina la venta y devuelve al stock lo que había descontado. */
+  remove(id: ID) {
+    const current = collection.getAll().find((s) => s.id === id);
+    if (!current) return;
+    syncStock(current, undefined);
+    collection.remove(id);
+  },
+};
+
+export function useSales(): Sale[] {
+  return useSyncExternalStore(
+    salesStore.subscribe,
+    salesStore.getAll,
+    salesStore.getServerSnapshot,
+  );
+}
+
+/** Vuelve a cargar las ventas de ejemplo (no tocan el stock). */
+export function loadDemoSales() {
+  const start = Math.max(0, ...collection.getAll().map((s) => s.number));
+  const demo = buildDemoSales(productsStore.getAll(), contactsStore.getAll())
+    .toSorted((a, b) => a.number - b.number)
+    .map((sale, index) => ({ ...sale, number: start + index + 1 }));
+  collection.createMany(demo);
+}

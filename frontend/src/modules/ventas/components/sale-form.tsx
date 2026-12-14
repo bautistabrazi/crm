@@ -1,0 +1,395 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { CloseIcon, PlusIcon } from "@/components/ui/icons";
+import { SelectField } from "@/components/ui/select-field";
+import { TextareaField } from "@/components/ui/textarea-field";
+import { businessConfig } from "@/config/business";
+import { channelLabels, paymentMethodLabels } from "@/config/labels";
+import { fromDateInputValue, toDateInputValue } from "@/lib/dates";
+import { formatCurrency } from "@/lib/format";
+import type { Contact } from "@/modules/contactos";
+import type { Product } from "@/modules/productos";
+import type { PaymentMethod, SalesChannel } from "@/types/common";
+import { itemsSubtotal, saleNet, stockUsage } from "../calc";
+import { saleStatuses, saleStatusLabels } from "../labels";
+import type { SaleInput } from "../store";
+import type { Sale, SaleItem, SaleStatus } from "../types";
+
+interface SaleFormProps {
+  /** Si se pasa, el formulario edita esa venta; si no, crea una nueva. */
+  sale?: Sale;
+  products: Product[];
+  contacts: Contact[];
+  onSubmit: (values: SaleInput) => void;
+  onCancel: () => void;
+}
+
+/** Fila de producto tal como se edita (texto) antes de convertirla a número. */
+interface ItemRow {
+  key: string;
+  productId: string;
+  quantity: string;
+  unitPrice: string;
+}
+
+interface RowErrors {
+  product?: string;
+  quantity?: string;
+  unitPrice?: string;
+}
+
+interface Errors {
+  date?: string;
+  items?: string;
+  rows?: Record<string, RowErrors>;
+  discount?: string;
+  shippingCost?: string;
+  fees?: string;
+}
+
+const newRow = (): ItemRow => ({
+  key: crypto.randomUUID(),
+  productId: "",
+  quantity: "1",
+  unitPrice: "",
+});
+
+const toRow = (item: SaleItem): ItemRow => ({
+  key: crypto.randomUUID(),
+  productId: item.productId ?? "",
+  quantity: String(item.quantity),
+  unitPrice: String(item.unitPrice),
+});
+
+/** Convierte un monto escrito por el usuario ("1500,50") a número; vacío = 0. */
+const parseAmount = (value: string) => (value.trim() === "" ? 0 : Number(value.replace(",", ".")));
+const isValidAmount = (n: number) => Number.isFinite(n) && n >= 0;
+
+const paymentOptions = (Object.keys(paymentMethodLabels) as PaymentMethod[]).map((value) => ({
+  value,
+  label: paymentMethodLabels[value],
+}));
+
+const statusOptions = saleStatuses.map((value) => ({ value, label: saleStatusLabels[value] }));
+
+export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleFormProps) {
+  const [date, setDate] = useState(toDateInputValue(sale?.date));
+  const [channel, setChannel] = useState<SalesChannel>(
+    sale?.channel ?? businessConfig.channels[0] ?? "local",
+  );
+  const [customerId, setCustomerId] = useState(sale?.customerId ?? "");
+  const [rows, setRows] = useState<ItemRow[]>(sale ? sale.items.map(toRow) : [newRow()]);
+  const [discount, setDiscount] = useState(sale?.discount ? String(sale.discount) : "");
+  const [shippingCost, setShippingCost] = useState(
+    sale?.shippingCost ? String(sale.shippingCost) : "",
+  );
+  const [fees, setFees] = useState(sale?.fees ? String(sale.fees) : "");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    sale?.paymentMethod ?? "efectivo",
+  );
+  const [status, setStatus] = useState<SaleStatus>(sale?.status ?? "pagada");
+  const [notes, setNotes] = useState(sale?.notes ?? "");
+  const [errors, setErrors] = useState<Errors>({});
+
+  const productById = new Map(products.map((p) => [p.id, p]));
+  // Stock que esta venta ya tenía tomado: al editarla, vuelve a estar disponible.
+  const alreadyTaken = stockUsage(sale);
+
+  // --- Opciones de las listas ---------------------------------------------
+
+  // Si la venta usa un canal que después se quitó de la configuración, lo mantenemos.
+  const channelOptions = [...new Set([...businessConfig.channels, channel])].map((value) => ({
+    value,
+    label: channelLabels[value],
+  }));
+
+  const customers = contacts
+    .filter((c) => c.kind === "cliente" || c.id === customerId)
+    .toSorted((a, b) => a.name.localeCompare(b.name, "es"));
+  const customerOptions = [
+    { value: "", label: "Consumidor final (sin cliente)" },
+    ...customers.map((c) => ({ value: c.id, label: c.name })),
+    ...(customerId && !customers.some((c) => c.id === customerId)
+      ? [{ value: customerId, label: "Cliente eliminado" }]
+      : []),
+  ];
+
+  const productOptions = [
+    { value: "", label: "Elegí un producto…" },
+    ...products
+      .toSorted((a, b) => a.name.localeCompare(b.name, "es"))
+      .map((p) => ({
+        value: p.id,
+        label: `${p.name} · ${p.stock + (alreadyTaken.get(p.id) ?? 0)} en stock`,
+      })),
+    // Productos de la venta que ya no están en el catálogo.
+    ...(sale?.items ?? [])
+      .filter((item) => item.productId && !productById.has(item.productId))
+      .map((item) => ({ value: item.productId!, label: `${item.description} (eliminado)` })),
+  ];
+
+  // --- Filas de productos ---------------------------------------------------
+
+  function updateRow(key: string, changes: Partial<ItemRow>) {
+    setRows((current) => current.map((row) => (row.key === key ? { ...row, ...changes } : row)));
+  }
+
+  function selectProduct(key: string, productId: string) {
+    const product = productById.get(productId);
+    updateRow(key, { productId, ...(product && { unitPrice: String(product.price) }) });
+  }
+
+  function describe(productId: string): string {
+    return (
+      productById.get(productId)?.name ??
+      sale?.items.find((item) => item.productId === productId)?.description ??
+      "Producto"
+    );
+  }
+
+  const items: SaleItem[] = rows.map((row) => ({
+    productId: row.productId || undefined,
+    description: describe(row.productId),
+    quantity: Number(row.quantity),
+    unitPrice: parseAmount(row.unitPrice),
+  }));
+
+  // --- Totales en vivo ------------------------------------------------------
+
+  const safe = (n: number) => (Number.isFinite(n) ? n : 0);
+  const subtotal = safe(itemsSubtotal(items));
+  const total = subtotal - safe(parseAmount(discount));
+  const net = saleNet({
+    total,
+    fees: safe(parseAmount(fees)),
+    shippingCost: safe(parseAmount(shippingCost)),
+  });
+
+  // --- Guardar --------------------------------------------------------------
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const newErrors: Errors = {};
+    const rowErrors: Record<string, RowErrors> = {};
+    const addRowError = (key: string, field: keyof RowErrors, message: string) => {
+      rowErrors[key] = { ...rowErrors[key], [field]: message };
+    };
+
+    if (!date) newErrors.date = "Elegí la fecha.";
+    if (rows.length === 0) newErrors.items = "Agregá al menos un producto.";
+
+    rows.forEach((row, index) => {
+      const item = items[index];
+      if (!row.productId) addRowError(row.key, "product", "Elegí un producto.");
+      if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+        addRowError(row.key, "quantity", "Cantidad entera mayor a 0.");
+      }
+      if (row.unitPrice.trim() === "" || !isValidAmount(item.unitPrice)) {
+        addRowError(row.key, "unitPrice", "Precio válido (0 o más).");
+      }
+    });
+
+    // Stock: una venta cancelada no lo descuenta, así que no hace falta revisarlo.
+    if (status !== "cancelada") {
+      const requested = stockUsage({ items, status });
+      for (const [productId, quantity] of requested) {
+        const product = productById.get(productId);
+        if (!product) continue;
+        const available = product.stock + (alreadyTaken.get(productId) ?? 0);
+        if (quantity > available) {
+          const message =
+            available <= 0 ? "No hay stock de este producto." : `Solo hay ${available} en stock.`;
+          rows
+            .filter((row) => row.productId === productId)
+            .forEach((row) => addRowError(row.key, "quantity", message));
+        }
+      }
+    }
+
+    const discountValue = parseAmount(discount);
+    if (!isValidAmount(discountValue)) newErrors.discount = "Monto válido (0 o más).";
+    else if (discountValue > subtotal) newErrors.discount = "No puede superar el subtotal.";
+    if (!isValidAmount(parseAmount(shippingCost))) newErrors.shippingCost = "Monto válido (0 o más).";
+    if (!isValidAmount(parseAmount(fees))) newErrors.fees = "Monto válido (0 o más).";
+
+    if (Object.keys(rowErrors).length > 0) newErrors.rows = rowErrors;
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    onSubmit({
+      date: fromDateInputValue(date),
+      channel,
+      customerId: customerId || undefined,
+      items,
+      discount: discountValue,
+      fees: parseAmount(fees),
+      shippingCost: parseAmount(shippingCost),
+      total: subtotal - discountValue,
+      status,
+      paymentMethod,
+      notes: notes.trim() || undefined,
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field
+          label="Fecha"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          error={errors.date}
+        />
+        <SelectField
+          label="Canal"
+          value={channel}
+          onChange={(e) => setChannel(e.target.value as SalesChannel)}
+          options={channelOptions}
+        />
+        <SelectField
+          label="Cliente"
+          value={customerId}
+          onChange={(e) => setCustomerId(e.target.value)}
+          options={customerOptions}
+        />
+      </div>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1.5 text-sm font-medium">Productos</legend>
+        <div className="hidden grid-cols-[1fr_5.5rem_8.5rem_2.25rem] gap-2 text-xs text-muted sm:grid">
+          <span>Producto</span>
+          <span>Cantidad</span>
+          <span>Precio unitario</span>
+        </div>
+        {rows.map((row, index) => {
+          const rowError = errors.rows?.[row.key];
+          const messages = [rowError?.product, rowError?.quantity, rowError?.unitPrice].filter(Boolean);
+          return (
+            <div key={row.key} className="flex flex-col gap-1">
+              <div className="grid grid-cols-[1fr_5.5rem_8.5rem_2.25rem] items-start gap-2 max-sm:grid-cols-[1fr_1fr_2.25rem]">
+                <SelectField
+                  aria-label={`Producto ${index + 1}`}
+                  value={row.productId}
+                  onChange={(e) => selectProduct(row.key, e.target.value)}
+                  options={productOptions}
+                  error={rowError?.product ? " " : undefined}
+                  className="max-sm:col-span-3"
+                />
+                <Field
+                  aria-label={`Cantidad del producto ${index + 1}`}
+                  inputMode="numeric"
+                  value={row.quantity}
+                  onChange={(e) => updateRow(row.key, { quantity: e.target.value })}
+                  error={rowError?.quantity ? " " : undefined}
+                />
+                <Field
+                  aria-label={`Precio unitario del producto ${index + 1}`}
+                  inputMode="decimal"
+                  prefix="$"
+                  value={row.unitPrice}
+                  onChange={(e) => updateRow(row.key, { unitPrice: e.target.value })}
+                  error={rowError?.unitPrice ? " " : undefined}
+                />
+                <Button
+                  variant="danger"
+                  size="icon"
+                  className="mt-1"
+                  onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
+                  disabled={rows.length === 1}
+                  aria-label={`Quitar producto ${index + 1}`}
+                  title="Quitar"
+                >
+                  <CloseIcon />
+                </Button>
+              </div>
+              {messages.length > 0 && <p className="text-sm text-danger">{messages.join(" ")}</p>}
+            </div>
+          );
+        })}
+        {errors.items && <p className="text-sm text-danger">{errors.items}</p>}
+        <div>
+          <Button variant="secondary" onClick={() => setRows((current) => [...current, newRow()])}>
+            <PlusIcon />
+            Agregar otro producto
+          </Button>
+        </div>
+      </fieldset>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field
+          label="Descuento"
+          inputMode="decimal"
+          prefix="$"
+          placeholder="0"
+          value={discount}
+          onChange={(e) => setDiscount(e.target.value)}
+          error={errors.discount}
+        />
+        <Field
+          label="Costo de envío"
+          inputMode="decimal"
+          prefix="$"
+          placeholder="0"
+          value={shippingCost}
+          onChange={(e) => setShippingCost(e.target.value)}
+          error={errors.shippingCost}
+        />
+        <Field
+          label="Comisión del canal / pago"
+          inputMode="decimal"
+          prefix="$"
+          placeholder="0"
+          value={fees}
+          onChange={(e) => setFees(e.target.value)}
+          error={errors.fees}
+        />
+        <SelectField
+          label="Medio de pago"
+          value={paymentMethod}
+          onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+          options={paymentOptions}
+        />
+        <SelectField
+          label="Estado"
+          value={status}
+          onChange={(e) => setStatus(e.target.value as SaleStatus)}
+          options={statusOptions}
+        />
+      </div>
+
+      <TextareaField
+        label="Notas"
+        rows={2}
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+      />
+
+      <dl className="grid gap-1.5 rounded-xl bg-background px-4 py-3 text-sm">
+        <div className="flex justify-between">
+          <dt className="text-muted">Subtotal</dt>
+          <dd className="tabular-nums">{formatCurrency(subtotal)}</dd>
+        </div>
+        <div className="flex justify-between font-display text-lg font-semibold">
+          <dt>Total que paga el cliente</dt>
+          <dd className="tabular-nums">{formatCurrency(total)}</dd>
+        </div>
+        <div className="flex justify-between">
+          <dt className="text-muted">Te queda (descontando envío y comisión)</dt>
+          <dd className="tabular-nums">{formatCurrency(net)}</dd>
+        </div>
+      </dl>
+
+      <div className="flex justify-end gap-2">
+        <Button variant="secondary" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit">{sale ? "Guardar cambios" : "Registrar venta"}</Button>
+      </div>
+    </form>
+  );
+}

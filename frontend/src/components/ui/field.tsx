@@ -2,7 +2,8 @@ import { useId } from "react";
 import { cn } from "@/lib/cn";
 
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label: string;
+  /** Si se omite, el campo se muestra sin etiqueta visible (usar `aria-label`). */
+  label?: string;
   error?: string;
   /** Texto fijo antes del valor, por ejemplo "$". */
   prefix?: string;
@@ -15,9 +16,11 @@ export function Field({ label, error, prefix, className, ...props }: FieldProps)
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
+      {label && (
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
+      )}
       <div
         className={cn(
           "flex h-11 items-center rounded-lg border bg-surface transition-colors",
@@ -29,12 +32,13 @@ export function Field({ label, error, prefix, className, ...props }: FieldProps)
         <input
           id={id}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={error?.trim() ? errorId : undefined}
           className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-muted/60"
           {...props}
         />
       </div>
-      {error && (
+      {/* Un error de solo espacios marca el campo en rojo sin mostrar texto. */}
+      {error?.trim() && (
         <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
