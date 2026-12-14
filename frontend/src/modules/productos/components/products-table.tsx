@@ -1,5 +1,4 @@
-import { Button } from "@/components/ui/button";
-import { PencilIcon, TrashIcon } from "@/components/ui/icons";
+import { RowActions } from "@/components/ui/row-actions";
 import { formatCurrency } from "@/lib/format";
 import type { Product } from "../types";
 import { StockBadge } from "./stock-badge";
@@ -38,26 +37,11 @@ export function ProductsTable({ products, onEdit, onDelete }: ProductsTableProps
                 <StockBadge product={product} />
               </td>
               <td className="px-3 py-2">
-                <div className="flex justify-end gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onEdit(product)}
-                    aria-label={`Editar ${product.name}`}
-                    title="Editar"
-                  >
-                    <PencilIcon />
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="icon"
-                    onClick={() => onDelete(product)}
-                    aria-label={`Eliminar ${product.name}`}
-                    title="Eliminar"
-                  >
-                    <TrashIcon />
-                  </Button>
-                </div>
+                <RowActions
+                  name={product.name}
+                  onEdit={() => onEdit(product)}
+                  onDelete={() => onDelete(product)}
+                />
               </td>
             </tr>
           ))}

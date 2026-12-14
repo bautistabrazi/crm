@@ -7,6 +7,8 @@ interface DialogProps {
   title: string;
   /** Se llama al cerrar con Escape, con el botón de cerrar o al hacer clic afuera. */
   onClose: () => void;
+  /** "lg" para formularios con más campos (ej: una venta). */
+  size?: "md" | "lg";
   children: React.ReactNode;
 }
 
@@ -14,7 +16,7 @@ interface DialogProps {
  * Ventana modal basada en <dialog>. Se abre al montarse: para mostrarla,
  * renderizala condicionalmente (`{abierto && <Dialog ... />}`).
  */
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, size = "md", children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
       onClick={(event) => {
         if (event.target === ref.current) ref.current.close();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-0 text-foreground shadow-2xl shadow-black/20 backdrop:bg-sidebar/50 backdrop:backdrop-blur-[2px]"
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto ${size === "lg" ? "max-w-2xl" : "max-w-md"} rounded-2xl bg-surface p-0 text-foreground shadow-2xl shadow-black/20 backdrop:bg-sidebar/50 backdrop:backdrop-blur-[2px]`}
     >
       <div className="p-6 md:p-7">
         <div className="mb-6 flex items-center justify-between gap-4">

@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { TextareaField } from "@/components/ui/textarea-field";
 import type { Product } from "../types";
 
 export interface ProductFormValues {
   name: string;
   price: number;
   stock: number;
+  notes?: string;
 }
 
 interface ProductFormProps {
@@ -18,13 +20,14 @@ interface ProductFormProps {
   onCancel: () => void;
 }
 
-type Errors = Partial<Record<keyof ProductFormValues, string>>;
+type Errors = Partial<Record<"name" | "price" | "stock", string>>;
 
 export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
   // Los inputs se manejan como texto y se convierten a número al guardar.
   const [name, setName] = useState(product?.name ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
   const [stock, setStock] = useState(product ? String(product.stock) : "");
+  const [notes, setNotes] = useState(product?.notes ?? "");
   const [errors, setErrors] = useState<Errors>({});
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -34,6 +37,7 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
       name: name.trim(),
       price: Number(price.replace(",", ".")),
       stock: Number(stock),
+      notes: notes.trim() || undefined,
     };
 
     const newErrors: Errors = {};
@@ -78,6 +82,12 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
           placeholder="0"
         />
       </div>
+      <TextareaField
+        label="Observaciones"
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        placeholder="Lo que quieras anotar sobre este producto"
+      />
       <div className="mt-3 flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>
           Cancelar

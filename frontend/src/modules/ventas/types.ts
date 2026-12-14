@@ -3,7 +3,8 @@ import type { BaseEntity, ID, ISODate, PaymentMethod, SalesChannel } from "@/typ
 export type SaleStatus = "pendiente" | "pagada" | "enviada" | "entregada" | "cancelada";
 
 export interface SaleItem {
-  productId: ID;
+  /** Producto del catálogo. Si después se elimina, queda la descripción. */
+  productId?: ID;
   description: string;
   quantity: number;
   unitPrice: number;
@@ -20,6 +21,7 @@ export interface Sale extends BaseEntity {
   /** Comisión del canal (ej: Mercado Libre) o del medio de pago. */
   fees: number;
   shippingCost: number;
+  /** Lo que paga el cliente: suma de los productos menos el descuento. */
   total: number;
   status: SaleStatus;
   paymentMethod: PaymentMethod;
