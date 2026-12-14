@@ -28,7 +28,7 @@ export function SelectField({ label, error, options, className, ...props }: Sele
       <select
         id={id}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
+        aria-describedby={error?.trim() ? errorId : undefined}
         className={cn(
           "h-11 w-full min-w-0 rounded-lg border bg-surface px-3 outline-none transition-colors",
           "focus:border-accent focus:ring-3 focus:ring-accent/15",
@@ -42,7 +42,8 @@ export function SelectField({ label, error, options, className, ...props }: Sele
           </option>
         ))}
       </select>
-      {error && (
+      {/* Un error de solo espacios marca el campo en rojo sin mostrar texto. */}
+      {error?.trim() && (
         <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
