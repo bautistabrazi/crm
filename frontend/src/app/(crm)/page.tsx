@@ -6,19 +6,26 @@ import { modules } from "@/config/modules";
 export default function HomePage() {
   return (
     <>
-      <PageHeader title={businessConfig.name} description="Elegí un módulo para empezar." />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {modules.map((module) => (
+      <PageHeader title={businessConfig.name} description="¿Qué querés gestionar hoy?" />
+      <nav aria-label="Módulos" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {modules.map(({ id, href, label, description, icon: Icon }) => (
           <Link
-            key={module.id}
-            href={module.href}
-            className="rounded-lg border border-border bg-surface p-5 transition-colors hover:border-accent"
+            key={id}
+            href={href}
+            className="group flex gap-4 rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <h2 className="font-medium">{module.label}</h2>
-            <p className="mt-1 text-sm text-muted">{module.description}</p>
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-strong transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+              <Icon />
+            </span>
+            <span>
+              <span className="block font-display text-lg font-semibold tracking-tight">
+                {label}
+              </span>
+              <span className="mt-1 block text-sm text-muted">{description}</span>
+            </span>
           </Link>
         ))}
-      </div>
+      </nav>
     </>
   );
 }

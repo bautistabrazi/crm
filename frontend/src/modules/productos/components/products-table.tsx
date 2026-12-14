@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
+import { PencilIcon, TrashIcon } from "@/components/ui/icons";
 import { formatCurrency } from "@/lib/format";
 import type { Product } from "../types";
+import { StockBadge } from "./stock-badge";
 
 interface ProductsTableProps {
   products: Product[];
@@ -10,35 +12,52 @@ interface ProductsTableProps {
 
 export function ProductsTable({ products, onEdit, onDelete }: ProductsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
       <table className="w-full text-sm">
-        <thead className="border-b border-border text-left text-muted">
-          <tr>
-            <th className="px-4 py-3 font-medium">Producto</th>
-            <th className="px-4 py-3 text-right font-medium">Precio</th>
-            <th className="px-4 py-3 text-right font-medium">Stock</th>
-            <th className="px-4 py-3">
+        <thead className="text-left text-muted">
+          <tr className="border-b border-border">
+            <th className="px-5 py-3 font-medium">Producto</th>
+            <th className="px-5 py-3 text-right font-medium">Precio</th>
+            <th className="px-5 py-3 text-right font-medium">Stock</th>
+            <th className="relative w-24 px-5 py-3">
               <span className="sr-only">Acciones</span>
             </th>
           </tr>
         </thead>
         <tbody>
           {products.map((product) => (
-            <tr key={product.id} className="border-b border-border last:border-0">
-              <td className="px-4 py-3 font-medium">{product.name}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{formatCurrency(product.price)}</td>
-              <td
-                className={`px-4 py-3 text-right tabular-nums ${product.stock === 0 ? "text-red-600" : ""}`}
-              >
-                {product.stock}
+            <tr
+              key={product.id}
+              className="border-b border-border transition-colors last:border-0 hover:bg-background/70"
+            >
+              <td className="px-5 py-3.5 font-medium">{product.name}</td>
+              <td className="px-5 py-3.5 text-right font-display text-base font-medium tabular-nums">
+                {formatCurrency(product.price)}
               </td>
-              <td className="px-4 py-2 text-right whitespace-nowrap">
-                <Button variant="ghost" onClick={() => onEdit(product)}>
-                  Editar
-                </Button>
-                <Button variant="danger" onClick={() => onDelete(product)}>
-                  Eliminar
-                </Button>
+              <td className="px-5 py-3.5 text-right">
+                <StockBadge product={product} />
+              </td>
+              <td className="px-3 py-2">
+                <div className="flex justify-end gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onEdit(product)}
+                    aria-label={`Editar ${product.name}`}
+                    title="Editar"
+                  >
+                    <PencilIcon />
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="icon"
+                    onClick={() => onDelete(product)}
+                    aria-label={`Eliminar ${product.name}`}
+                    title="Eliminar"
+                  >
+                    <TrashIcon />
+                  </Button>
+                </div>
               </td>
             </tr>
           ))}

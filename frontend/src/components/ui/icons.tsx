@@ -1,9 +1,107 @@
+/** Íconos de trazo, 20×20. Heredan el color del texto. */
 type IconProps = React.SVGProps<SVGSVGElement>;
 
-export function PlusIcon(props: IconProps) {
+function Icon({ children, className = "size-5", ...props }: IconProps) {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true" className="size-4" {...props}>
-      <path d="M10 4v12M4 10h12" />
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      {children}
     </svg>
+  );
+}
+
+export function PlusIcon({ className = "size-4", ...props }: IconProps) {
+  return (
+    <Icon className={className} strokeWidth={2} {...props}>
+      <path d="M10 4v12M4 10h12" />
+    </Icon>
+  );
+}
+
+export function HomeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 9 10 3.5 16.5 9v7a1 1 0 0 1-1 1h-3v-5h-5v5h-3a1 1 0 0 1-1-1V9Z" />
+    </Icon>
+  );
+}
+
+export function CartIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 3.5h2l1.8 9h9l1.7-6.5H5.4" />
+      <circle cx="7.5" cy="16" r="1" />
+      <circle cx="14" cy="16" r="1" />
+    </Icon>
+  );
+}
+
+export function UsersIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="7.5" cy="7" r="3" />
+      <path d="M2 16.5c.6-2.9 2.8-4.5 5.5-4.5s4.9 1.6 5.5 4.5" />
+      <path d="M13 4.2a3 3 0 0 1 0 5.6M15 12.3c1.5.6 2.6 2 3 4.2" />
+    </Icon>
+  );
+}
+
+export function BoxIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m10 2.5 6.5 3.5v8L10 17.5 3.5 14V6L10 2.5Z" />
+      <path d="M3.5 6 10 9.5 16.5 6M10 9.5v8" />
+    </Icon>
+  );
+}
+
+export function ChartIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 16.5h14" />
+      <path d="M5.5 13.5v-3M9 13.5V6.5M12.5 13.5v-5M16 13.5V4" />
+    </Icon>
+  );
+}
+
+export function LedgerIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="4" y="2.5" width="12" height="15" rx="1.5" />
+      <path d="M7 6.5h6M7 10h6M7 13.5h3.5" />
+    </Icon>
+  );
+}
+
+export function PencilIcon({ className = "size-4", ...props }: IconProps) {
+  return (
+    <Icon className={className} {...props}>
+      <path d="M13.5 3.5 16.5 6.5 7 16H4v-3l9.5-9.5Z" />
+    </Icon>
+  );
+}
+
+export function TrashIcon({ className = "size-4", ...props }: IconProps) {
+  return (
+    <Icon className={className} {...props}>
+      <path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l.8 11h7.4l.8-11M8.5 8.5v5M11.5 8.5v5" />
+    </Icon>
+  );
+}
+
+export function CloseIcon({ className = "size-4", ...props }: IconProps) {
+  return (
+    <Icon className={className} strokeWidth={2} {...props}>
+      <path d="m5 5 10 10M15 5 5 15" />
+    </Icon>
   );
 }

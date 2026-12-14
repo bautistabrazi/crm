@@ -1,3 +1,6 @@
+import type { ComponentType, SVGProps } from "react";
+import { BoxIcon, CartIcon, ChartIcon, LedgerIcon, UsersIcon } from "@/components/ui/icons";
+
 /**
  * Registro central de módulos del CRM.
  * La navegación y la pantalla de inicio se construyen a partir de esta lista:
@@ -9,6 +12,7 @@ export interface ModuleDefinition {
   label: string;
   href: string;
   description: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 export const modules: ModuleDefinition[] = [
@@ -16,30 +20,36 @@ export const modules: ModuleDefinition[] = [
     id: "ventas",
     label: "Ventas",
     href: "/ventas",
-    description: "Registro de ventas de todos tus canales: local, Mercado Libre, Tiendanube y más.",
+    description:
+      "Registrá las ventas de todos tus canales: local, Mercado Libre, Tiendanube y más.",
+    icon: CartIcon,
   },
   {
     id: "contactos",
     label: "Clientes y proveedores",
     href: "/contactos",
     description: "Tu cartera de clientes y proveedores, con sus datos e historial.",
+    icon: UsersIcon,
   },
   {
     id: "productos",
     label: "Productos",
     href: "/productos",
-    description: "Catálogo, precios, costos y control de stock.",
+    description: "Catálogo, precios y control de stock.",
+    icon: BoxIcon,
   },
   {
     id: "metricas",
     label: "Métricas",
     href: "/metricas",
-    description: "Indicadores del negocio: facturación, márgenes, productos más vendidos.",
+    description: "Facturación, márgenes y productos más vendidos.",
+    icon: ChartIcon,
   },
   {
     id: "contabilidad",
     label: "Contabilidad",
     href: "/contabilidad",
-    description: "Ingresos, egresos, caja y resultados del período.",
+    description: "Ingresos, egresos y resultados del período.",
+    icon: LedgerIcon,
   },
 ];
