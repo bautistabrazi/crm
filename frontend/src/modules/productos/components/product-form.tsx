@@ -4,11 +4,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { TextareaField } from "@/components/ui/textarea-field";
+import { formatCurrency } from "@/lib/format";
 import type { Product } from "../types";
 
 export interface ProductFormValues {
   name: string;
   price: number;
+  cost?: number;
   stock: number;
   notes?: string;
 }
@@ -20,15 +22,27 @@ interface ProductFormProps {
   onCancel: () => void;
 }
 
-type Errors = Partial<Record<"name" | "price" | "stock", string>>;
+type Errors = Partial<Record<"name" | "price" | "cost" | "stock", string>>;
 
 export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
   // Los inputs se manejan como texto y se convierten a número al guardar.
   const [name, setName] = useState(product?.name ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
+  const [cost, setCost] = useState(product?.cost !== undefined ? String(product.cost) : "");
   const [stock, setStock] = useState(product ? String(product.stock) : "");
   const [notes, setNotes] = useState(product?.notes ?? "");
   const [errors, setErrors] = useState<Errors>({});
+
+  // Ganancia por unidad en vivo, solo si precio y costo son números válidos.
+  const priceValue = Number(price.replace(",", "."));
+  const costValue = Number(cost.replace(",", "."));
+  const margin =
+    price.trim() !== "" && cost.trim() !== "" && priceValue > 0 && costValue >= 0
+      ? {
+          amount: priceValue - costValue,
+          percent: Math.round(((priceValue - costValue) / priceValue) * 100),
+        }
+      : null;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,6 +50,8 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
     const values: ProductFormValues = {
       name: name.trim(),
       price: Number(price.replace(",", ".")),
+      // El costo es opcional: vacío = sin cargar (no es lo mismo que costo 0).
+      cost: cost.trim() === "" ? undefined : Number(cost.replace(",", ".")),
       stock: Number(stock),
       notes: notes.trim() || undefined,
     };
@@ -44,6 +60,9 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
     if (!values.name) newErrors.name = "Ingresá el nombre del producto.";
     if (price.trim() === "" || !Number.isFinite(values.price) || values.price < 0) {
       newErrors.price = "Ingresá un precio válido (0 o más).";
+    }
+    if (values.cost !== undefined && (!Number.isFinite(values.cost) || values.cost < 0)) {
+      newErrors.cost = "Ingresá un costo válido (0 o más) o dejalo vacío.";
     }
     if (stock.trim() === "" || !Number.isInteger(values.stock) || values.stock < 0) {
       newErrors.stock = "Ingresá una cantidad entera (0 o más).";
@@ -63,7 +82,7 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
         autoFocus
         autoComplete="off"
       />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Field
           label="Precio"
           inputMode="decimal"
@@ -71,6 +90,15 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
           onChange={(e) => setPrice(e.target.value)}
           error={errors.price}
           placeholder="0"
+          prefix="$"
+        />
+        <Field
+          label="Costo (opcional)"
+          inputMode="decimal"
+          value={cost}
+          onChange={(e) => setCost(e.target.value)}
+          error={errors.cost}
+          placeholder="Sin cargar"
           prefix="$"
         />
         <Field
@@ -82,6 +110,13 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
           placeholder="0"
         />
       </div>
+      {margin !== null && (
+        <p className="-mt-1 text-sm text-muted">
+          {margin.amount >= 0
+            ? `Ganás ${formatCurrency(margin.amount)} por unidad (${margin.percent}% del precio).`
+            : `Perdés ${formatCurrency(-margin.amount)} por unidad: el costo supera al precio.`}
+        </p>
+      )}
       <TextareaField
         label="Observaciones"
         value={notes}

@@ -39,7 +39,13 @@ export function buildDemoSales(products: Product[], contacts: Contact[]): NewEnt
   return demoSales.map((demo, index) => {
     const items = demo.items.map(([name, quantity]) => {
       const product = products.find((p) => p.name === name);
-      return { productId: product?.id, description: name, quantity, unitPrice: product?.price ?? 0 };
+      return {
+        productId: product?.id,
+        description: name,
+        quantity,
+        unitPrice: product?.price ?? 0,
+        unitCost: product?.cost,
+      };
     });
     const total = itemsSubtotal(items) - (demo.discount ?? 0);
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - demo.daysAgo, 12);

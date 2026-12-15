@@ -33,6 +33,8 @@ interface ItemRow {
   productId: string;
   quantity: string;
   unitPrice: string;
+  /** Costo copiado del producto al elegirlo; no se edita en la venta. */
+  unitCost?: number;
 }
 
 interface RowErrors {
@@ -62,6 +64,7 @@ const toRow = (item: SaleItem): ItemRow => ({
   productId: item.productId ?? "",
   quantity: String(item.quantity),
   unitPrice: String(item.unitPrice),
+  unitCost: item.unitCost,
 });
 
 /** Convierte un monto escrito por el usuario ("1500,50") a número; vacío = 0. */
@@ -139,7 +142,10 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
 
   function selectProduct(key: string, productId: string) {
     const product = productById.get(productId);
-    updateRow(key, { productId, ...(product && { unitPrice: String(product.price) }) });
+    updateRow(key, {
+      productId,
+      ...(product && { unitPrice: String(product.price), unitCost: product.cost }),
+    });
   }
 
   function describe(productId: string): string {
@@ -155,6 +161,7 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
     description: describe(row.productId),
     quantity: Number(row.quantity),
     unitPrice: parseAmount(row.unitPrice),
+    unitCost: row.unitCost,
   }));
 
   // --- Totales en vivo ------------------------------------------------------

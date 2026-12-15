@@ -8,6 +8,12 @@ export interface SaleItem {
   description: string;
   quantity: number;
   unitPrice: number;
+  /**
+   * Costo por unidad al momento de la venta, copiado del producto.
+   * Se guarda acá para que cambiar el costo después no altere ventas viejas.
+   * Si el producto no tenía costo cargado, queda vacío (no se inventa).
+   */
+  unitCost?: number;
 }
 
 export interface Sale extends BaseEntity {
