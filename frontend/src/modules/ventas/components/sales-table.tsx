@@ -52,11 +52,17 @@ export function SalesTable({ sales, contacts, onEdit, onDelete }: SalesTableProp
                 <td className="px-5 py-3.5 text-muted tabular-nums">#{sale.number}</td>
                 <td className="px-5 py-3.5 whitespace-nowrap">{formatDate(sale.date)}</td>
                 <td className="px-5 py-3.5 font-medium">
-                  {customer ?? (
-                    <span className="font-normal text-muted">
-                      {sale.customerId ? "Cliente eliminado" : "Consumidor final"}
-                    </span>
-                  )}
+                  {customer ??
+                    (sale.customerName ? (
+                      <>
+                        {sale.customerName}
+                        <span className="block text-xs font-normal text-muted">Ocasional</span>
+                      </>
+                    ) : (
+                      <span className="font-normal text-muted">
+                        {sale.customerId ? "Cliente eliminado" : "Consumidor final"}
+                      </span>
+                    ))}
                 </td>
                 <td className="px-5 py-3.5 whitespace-nowrap">{channelLabels[sale.channel]}</td>
                 <td className="max-w-72 truncate px-5 py-3.5" title={sale.items.map((i) => `${i.quantity} × ${i.description}`).join("\n")}>

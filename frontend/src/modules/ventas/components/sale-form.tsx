@@ -45,12 +45,16 @@ interface RowErrors {
 
 interface Errors {
   date?: string;
+  customerName?: string;
   items?: string;
   rows?: Record<string, RowErrors>;
   discount?: string;
   shippingCost?: string;
   fees?: string;
 }
+
+/** Valor de la lista de clientes para "Otro": se escribe el nombre a mano. */
+const OTHER_CUSTOMER = "__otro__";
 
 const newRow = (): ItemRow => ({
   key: crypto.randomUUID(),
@@ -83,7 +87,11 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
   const [channel, setChannel] = useState<SalesChannel>(
     sale?.channel ?? businessConfig.channels[0] ?? "local",
   );
-  const [customerId, setCustomerId] = useState(sale?.customerId ?? "");
+  // "" = consumidor final, OTHER_CUSTOMER = nombre escrito a mano, otro valor = id del contacto.
+  const [customerId, setCustomerId] = useState(
+    sale?.customerId ?? (sale?.customerName ? OTHER_CUSTOMER : ""),
+  );
+  const [customerName, setCustomerName] = useState(sale?.customerName ?? "");
   const [rows, setRows] = useState<ItemRow[]>(sale ? sale.items.map(toRow) : [newRow()]);
   const [discount, setDiscount] = useState(sale?.discount ? String(sale.discount) : "");
   const [shippingCost, setShippingCost] = useState(
@@ -115,10 +123,12 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
   const customerOptions = [
     { value: "", label: "Consumidor final (sin cliente)" },
     ...customers.map((c) => ({ value: c.id, label: c.name })),
-    ...(customerId && !customers.some((c) => c.id === customerId)
+    ...(customerId && customerId !== OTHER_CUSTOMER && !customers.some((c) => c.id === customerId)
       ? [{ value: customerId, label: "Cliente eliminado" }]
       : []),
+    { value: OTHER_CUSTOMER, label: "Otro (escribir el nombre)" },
   ];
+  const isOtherCustomer = customerId === OTHER_CUSTOMER;
 
   const productOptions = [
     { value: "", label: "Elegí un producto…" },
@@ -187,6 +197,9 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
     };
 
     if (!date) newErrors.date = "Elegí la fecha.";
+    if (isOtherCustomer && !customerName.trim()) {
+      newErrors.customerName = "Escribí el nombre del cliente.";
+    }
     if (rows.length === 0) newErrors.items = "Agregá al menos un producto.";
 
     rows.forEach((row, index) => {
@@ -230,7 +243,8 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
     onSubmit({
       date: fromDateInputValue(date),
       channel,
-      customerId: customerId || undefined,
+      customerId: customerId && !isOtherCustomer ? customerId : undefined,
+      customerName: isOtherCustomer ? customerName.trim() : undefined,
       items,
       discount: discountValue,
       fees: parseAmount(fees),
@@ -264,6 +278,18 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
           onChange={(e) => setCustomerId(e.target.value)}
           options={customerOptions}
         />
+        {isOtherCustomer && (
+          <Field
+            label="Nombre del cliente"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            error={errors.customerName}
+            placeholder="Ej: Juan Pérez"
+            autoComplete="off"
+            autoFocus
+            className="sm:col-start-3"
+          />
+        )}
       </div>
 
       <fieldset className="flex flex-col gap-3">

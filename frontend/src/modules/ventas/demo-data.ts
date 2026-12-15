@@ -9,6 +9,8 @@ interface DemoSale {
   daysAgo: number;
   channel: SalesChannel;
   customer?: string;
+  /** Cliente ocasional, que no está guardado en Clientes y proveedores. */
+  customerName?: string;
   items: [productName: string, quantity: number][];
   discount?: number;
   /** Porcentaje del total que se lleva el canal o el medio de pago. */
@@ -28,7 +30,7 @@ const demoSales: DemoSale[] = [
   { daysAgo: 3, channel: "local", customer: "Café del Puerto", items: [["Taza de cerámica", 12], ["Café molido 500 g", 10]], discount: 15000, status: "pagada", paymentMethod: "transferencia", notes: "Pedido mensual mayorista." },
   { daysAgo: 4, channel: "mercadolibre", customer: "Martín Gómez", items: [["Zapatillas urbanas", 1]], feePercent: 14, shippingCost: 6500, status: "entregada", paymentMethod: "mercadopago" },
   { daysAgo: 6, channel: "whatsapp", customer: "Valentina Acosta", items: [["Mochila urbana 20 L", 1], ["Botella térmica 1 L", 1]], status: "entregada", paymentMethod: "transferencia" },
-  { daysAgo: 8, channel: "local", items: [["Funda para celular", 2]], status: "entregada", paymentMethod: "debito" },
+  { daysAgo: 8, channel: "local", customerName: "Marcos Díaz", items: [["Funda para celular", 2]], status: "entregada", paymentMethod: "debito" },
   { daysAgo: 9, channel: "tiendanube", customer: "Tomás Herrera", items: [["Vela aromática", 3]], feePercent: 4, shippingCost: 3900, status: "cancelada", paymentMethod: "credito", notes: "Canceló: no había stock." },
   { daysAgo: 12, channel: "mercadolibre", customer: "Lucía Fernández", items: [["Cargador USB-C 20W", 2]], feePercent: 14, shippingCost: 4200, status: "entregada", paymentMethod: "mercadopago" },
 ];
@@ -55,6 +57,7 @@ export function buildDemoSales(products: Product[], contacts: Contact[]): NewEnt
       date: date.toISOString(),
       channel: demo.channel,
       customerId: contacts.find((c) => c.name === demo.customer)?.id,
+      customerName: demo.customerName,
       items,
       discount: demo.discount ?? 0,
       fees: Math.round((total * (demo.feePercent ?? 0)) / 100),
