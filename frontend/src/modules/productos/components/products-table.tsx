@@ -1,15 +1,21 @@
 import { RowActions } from "@/components/ui/row-actions";
+import { Tooltip } from "@/components/ui/tooltip";
 import { formatCurrency } from "@/lib/format";
+import type { ID } from "@/types/common";
 import type { Product } from "../types";
 import { StockBadge } from "./stock-badge";
 
 interface ProductsTableProps {
   products: Product[];
+  /** Ventas cobradas por producto. Si no se pasa, no se muestra el contador. */
+  salesByProduct?: ReadonlyMap<ID, { sales: number; units: number }>;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
 }
 
-export function ProductsTable({ products, onEdit, onDelete }: ProductsTableProps) {
+const unitsLabel = (units: number) => (units === 1 ? "1 unidad" : `${units} unidades`);
+
+export function ProductsTable({ products, salesByProduct, onEdit, onDelete }: ProductsTableProps) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
       <table className="w-full text-sm">
@@ -29,7 +35,10 @@ export function ProductsTable({ products, onEdit, onDelete }: ProductsTableProps
               key={product.id}
               className="border-b border-border transition-colors last:border-0 hover:bg-background/70"
             >
-              <td className="px-5 py-3.5 font-medium">{product.name}</td>
+              <td className="px-5 py-3.5 font-medium">
+                {product.name}
+                {salesByProduct && <SalesCount summary={salesByProduct.get(product.id)} />}
+              </td>
               <td className="px-5 py-3.5 text-right font-display text-base font-medium tabular-nums">
                 {formatCurrency(product.price)}
               </td>
@@ -48,5 +57,20 @@ export function ProductsTable({ products, onEdit, onDelete }: ProductsTableProps
         </tbody>
       </table>
     </div>
+  );
+}
+
+function SalesCount({ summary }: { summary?: { sales: number; units: number } }) {
+  const sales = summary?.sales ?? 0;
+  const units = summary?.units ?? 0;
+  const description =
+    sales === 0 ? "Cantidad de ventas: 0" : `Cantidad de ventas: ${sales} · ${unitsLabel(units)}`;
+
+  return (
+    <span className="ml-1.5 align-middle">
+      <Tooltip content={description}>
+        <span className="text-sm font-normal text-muted tabular-nums">({sales})</span>
+      </Tooltip>
+    </span>
   );
 }
