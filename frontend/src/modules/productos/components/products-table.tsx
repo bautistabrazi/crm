@@ -60,16 +60,13 @@ export function ProductsTable({ products, salesByProduct, onEdit, onDelete }: Pr
   );
 }
 
-function SalesCount({ summary }: { summary?: { sales: number; units: number } }) {
-  const sales = summary?.sales ?? 0;
+function SalesCount({ summary }: { summary?: { units: number } }) {
   const units = summary?.units ?? 0;
-  const description =
-    sales === 0 ? "Cantidad de ventas: 0" : `Cantidad de ventas: ${sales} · ${unitsLabel(units)}`;
 
   return (
     <span className="ml-1.5 align-middle">
-      <Tooltip content={description}>
-        <span className="text-sm font-normal text-muted tabular-nums">({sales})</span>
+      <Tooltip content={`Cantidad de ventas: ${unitsLabel(units)}`}>
+        <span className="text-sm font-normal text-muted tabular-nums">({units})</span>
       </Tooltip>
     </span>
   );
