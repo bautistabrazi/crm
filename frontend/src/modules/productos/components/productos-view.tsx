@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ID } from "@/types/common";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,7 +16,15 @@ import { ProductsTable } from "./products-table";
 /** null = cerrado, "new" = creando, Product = editando ese producto. */
 type FormState = null | "new" | Product;
 
-export function ProductosView() {
+interface ProductosViewProps {
+  /**
+   * Ventas cobradas por producto, calculadas afuera porque Productos no conoce Ventas.
+   * Si no se pasa, la tabla no muestra el contador.
+   */
+  salesByProduct?: ReadonlyMap<ID, { sales: number; units: number }>;
+}
+
+export function ProductosView({ salesByProduct }: ProductosViewProps) {
   const products = useProducts();
   const [form, setForm] = useState<FormState>(null);
 
@@ -64,7 +73,12 @@ export function ProductosView() {
       ) : (
         <>
           <InventorySummary products={products} />
-          <ProductsTable products={products} onEdit={setForm} onDelete={handleDelete} />
+          <ProductsTable
+            products={products}
+            salesByProduct={salesByProduct}
+            onEdit={setForm}
+            onDelete={handleDelete}
+          />
         </>
       )}
 
