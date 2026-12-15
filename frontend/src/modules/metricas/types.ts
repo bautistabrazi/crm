@@ -9,3 +9,11 @@ export interface Kpi {
 }
 
 export type MetricsPeriod = "hoy" | "semana" | "mes" | "anio";
+
+/** Resumen histórico de ventas cobradas de un producto. */
+export interface ProductSales {
+  /** Cantidad de ventas en las que aparece. */
+  sales: number;
+  /** Unidades vendidas en total. */
+  units: number;
+}
