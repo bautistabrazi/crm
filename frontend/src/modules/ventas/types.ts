@@ -22,6 +22,8 @@ export interface Sale extends BaseEntity {
   channel: SalesChannel;
   /** Opcional: una venta en el local puede no tener cliente registrado. */
   customerId?: ID;
+  /** Cliente ocasional que no está en Clientes y proveedores: el nombre escrito a mano. */
+  customerName?: string;
   items: SaleItem[];
   discount: number;
   /** Comisión del canal (ej: Mercado Libre) o del medio de pago. */
