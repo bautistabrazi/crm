@@ -3,9 +3,23 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { TextareaField } from "@/components/ui/textarea-field";
+import { channelLabels } from "@/config/labels";
 import { formatCurrency } from "@/lib/format";
+import { useSettings } from "@/modules/configuracion";
+import type { ProductChannelFee, SalesChannel } from "@/types/common";
 import type { Product } from "../types";
+
+type ProductFees = NonNullable<Product["channelFees"]>;
+
+/** Saca los canales que quedaron sin valores, para no guardar objetos vacíos. */
+function cleanFees(fees: ProductFees): ProductFees | undefined {
+  const entries = Object.entries(fees).filter(
+    ([, fee]) => fee && (fee.percent !== undefined || fee.perUnit !== undefined),
+  );
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
 
 export interface ProductFormValues {
   name: string;
@@ -13,6 +27,7 @@ export interface ProductFormValues {
   cost?: number;
   stock: number;
   notes?: string;
+  channelFees?: ProductFees;
 }
 
 interface ProductFormProps {
@@ -31,6 +46,16 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
   const [cost, setCost] = useState(product?.cost !== undefined ? String(product.cost) : "");
   const [stock, setStock] = useState(product ? String(product.stock) : "");
   const [notes, setNotes] = useState(product?.notes ?? "");
+  const [channelFees, setChannelFees] = useState<ProductFees>(product?.channelFees ?? {});
+  const settings = useSettings();
+
+  function changeFee(channel: SalesChannel, field: keyof ProductChannelFee, value: number | undefined) {
+    setChannelFees((current) => ({ ...current, [channel]: { ...current[channel], [field]: value } }));
+  }
+
+  // Canales habilitados, más los que este producto ya tenía cargados aunque después se quitaran.
+  const feeChannels = [...new Set([...settings.channels, ...(Object.keys(channelFees) as SalesChannel[])])];
+  const customFees = feeChannels.filter((c) => channelFees[c]?.percent !== undefined || channelFees[c]?.perUnit !== undefined);
   const [errors, setErrors] = useState<Errors>({});
 
   // Ganancia por unidad en vivo, solo si precio y costo son números válidos.
@@ -54,6 +79,7 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
       cost: cost.trim() === "" ? undefined : Number(cost.replace(",", ".")),
       stock: Number(stock),
       notes: notes.trim() || undefined,
+      channelFees: cleanFees(channelFees),
     };
 
     const newErrors: Errors = {};
@@ -117,6 +143,52 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
             : `Perdés ${formatCurrency(-margin.amount)} por unidad: el costo supera al precio.`}
         </p>
       )}
+      <details open={customFees.length > 0} className="group rounded-xl border border-border px-4 py-3">
+        <summary className="cursor-pointer text-sm font-medium select-none">
+          Comisión distinta por canal (opcional)
+          {customFees.length > 0 && (
+            <span className="ml-1 font-normal text-muted">
+              · {customFees.map((c) => channelLabels[c]).join(", ")}
+            </span>
+          )}
+        </summary>
+        <p className="mt-2 mb-3 text-sm text-muted">
+          Solo si en algún canal este producto paga otra comisión (por ejemplo, otra categoría de Mercado
+          Libre). Lo que dejes vacío usa la comisión general del canal, que se ve en gris y se cambia en
+          Configuración.
+        </p>
+        <div className="grid grid-cols-[8rem_1fr_1fr] gap-2 pb-1 text-xs text-muted max-sm:hidden">
+          <span>Canal</span>
+          <span>Porcentaje</span>
+          <span>Fijo por unidad</span>
+        </div>
+        <div className="flex flex-col gap-2">
+          {feeChannels.map((channel) => {
+            const general = settings.channelFees[channel];
+            const label = channelLabels[channel];
+            return (
+              <div key={channel} className="grid grid-cols-[8rem_1fr_1fr] items-center gap-2 max-sm:grid-cols-2">
+                <span className="text-sm max-sm:col-span-2">{label}</span>
+                <NumberField
+                  aria-label={`Porcentaje de ${label} para este producto`}
+                  suffix="%"
+                  max={100}
+                  placeholder={String(general?.percent ?? 0)}
+                  value={channelFees[channel]?.percent}
+                  onCommit={(v) => changeFee(channel, "percent", v)}
+                />
+                <NumberField
+                  aria-label={`Monto fijo por unidad en ${label} para este producto`}
+                  prefix="$"
+                  placeholder={String(general?.perUnit ?? 0)}
+                  value={channelFees[channel]?.perUnit}
+                  onCommit={(v) => changeFee(channel, "perUnit", v)}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </details>
       <TextareaField
         label="Observaciones"
         value={notes}

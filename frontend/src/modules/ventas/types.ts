@@ -28,6 +28,11 @@ export interface Sale extends BaseEntity {
   discount: number;
   /** Comisión del canal (ej: Mercado Libre) o del medio de pago. */
   fees: number;
+  /**
+   * true si la comisión se calculó sola con la de Configuración y Productos;
+   * false si se escribió a mano. Vacío en ventas cargadas antes de existir el cálculo.
+   */
+  feesAuto?: boolean;
   shippingCost: number;
   /** Lo que paga el cliente: suma de los productos menos el descuento. */
   total: number;

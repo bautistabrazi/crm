@@ -14,7 +14,8 @@ Tiendanube, en el local, por WhatsApp o por donde sea.
 | Contabilidad | `/contabilidad` | Ingresos, egresos y resultados |
 
 Además, **Configuración** (`/configuracion`, al final del menú) permite cambiar
-el nombre y el logo del negocio, los canales de venta, el tema claro u oscuro y el color principal.
+el nombre y el logo del negocio, los canales de venta y lo que cobra cada uno de comisión
+(para calcularla sola en cada venta), el tema claro u oscuro y el color principal.
 
 ## Estructura
 

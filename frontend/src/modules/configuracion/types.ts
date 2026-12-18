@@ -1,4 +1,4 @@
-import type { SalesChannel } from "@/types/common";
+import type { ChannelFee, SalesChannel } from "@/types/common";
 
 export type ThemePreference = "claro" | "oscuro" | "sistema";
 
@@ -11,6 +11,8 @@ export interface Settings {
   logo?: string;
   /** Canales que aparecen al cargar una venta. */
   channels: SalesChannel[];
+  /** Comisión general de cada canal. Un producto puede tener la suya. */
+  channelFees: Partial<Record<SalesChannel, ChannelFee>>;
   theme: ThemePreference;
   accent: AccentId;
 }
