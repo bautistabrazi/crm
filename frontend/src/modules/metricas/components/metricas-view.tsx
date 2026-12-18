@@ -12,7 +12,7 @@ import type { PeriodId } from "../types";
 import { ChannelsTable } from "./channels-table";
 import { KpiCards } from "./kpi-cards";
 import { MoneyFlow } from "./money-flow";
-import { Panel } from "./panel";
+import { Panel } from "@/components/ui/panel";
 import { PeriodPicker } from "./period-picker";
 import { RevenueChart } from "./revenue-chart";
 import { TopProducts } from "./top-products";

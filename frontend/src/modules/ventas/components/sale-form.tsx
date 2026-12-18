@@ -6,10 +6,10 @@ import { Field } from "@/components/ui/field";
 import { CloseIcon, PlusIcon } from "@/components/ui/icons";
 import { SelectField } from "@/components/ui/select-field";
 import { TextareaField } from "@/components/ui/textarea-field";
-import { businessConfig } from "@/config/business";
 import { channelLabels, paymentMethodLabels } from "@/config/labels";
 import { fromDateInputValue, toDateInputValue } from "@/lib/dates";
 import { formatCurrency } from "@/lib/format";
+import { useSettings } from "@/modules/configuracion";
 import type { Contact } from "@/modules/contactos";
 import type { Product } from "@/modules/productos";
 import type { PaymentMethod, SalesChannel } from "@/types/common";
@@ -83,9 +83,10 @@ const paymentOptions = (Object.keys(paymentMethodLabels) as PaymentMethod[]).map
 const statusOptions = saleStatuses.map((value) => ({ value, label: saleStatusLabels[value] }));
 
 export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleFormProps) {
+  const { channels } = useSettings();
   const [date, setDate] = useState(toDateInputValue(sale?.date));
   const [channel, setChannel] = useState<SalesChannel>(
-    sale?.channel ?? businessConfig.channels[0] ?? "local",
+    sale?.channel ?? channels[0] ?? "local",
   );
   // "" = consumidor final, OTHER_CUSTOMER = nombre escrito a mano, otro valor = id del contacto.
   const [customerId, setCustomerId] = useState(
@@ -112,7 +113,7 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
   // --- Opciones de las listas ---------------------------------------------
 
   // Si la venta usa un canal que después se quitó de la configuración, lo mantenemos.
-  const channelOptions = [...new Set([...businessConfig.channels, channel])].map((value) => ({
+  const channelOptions = [...new Set([...channels, channel])].map((value) => ({
     value,
     label: channelLabels[value],
   }));

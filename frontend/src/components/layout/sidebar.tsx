@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HomeIcon } from "@/components/ui/icons";
-import { businessConfig } from "@/config/business";
 import { modules } from "@/config/modules";
 import { cn } from "@/lib/cn";
+import { BusinessLogo, BusinessName } from "@/modules/configuracion";
 
 const navItems = [{ id: "inicio", label: "Inicio", href: "/", icon: HomeIcon }, ...modules];
 
@@ -16,16 +16,11 @@ export function Sidebar() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <aside className="bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col">
+    <aside className="bg-sidebar text-sidebar-foreground md:sticky md:border-r md:border-white/5 md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col">
       <div className="flex items-center gap-3 px-4 py-4 md:px-6 md:pt-7 md:pb-8">
-        <span
-          aria-hidden="true"
-          className="grid size-9 place-items-center rounded-lg bg-accent font-display text-lg font-bold text-accent-foreground"
-        >
-          {businessConfig.name.charAt(0)}
-        </span>
-        <span className="font-display text-lg font-semibold tracking-tight text-white">
-          {businessConfig.name}
+        <BusinessLogo className="shrink-0" />
+        <span className="min-w-0 truncate font-display text-lg font-semibold tracking-tight text-white">
+          <BusinessName />
         </span>
       </div>
 
@@ -46,7 +41,7 @@ export function Sidebar() {
                 active ? "bg-white/10 font-medium text-white" : "hover:bg-white/5 hover:text-white",
               )}
             >
-              <Icon className={cn("size-5 shrink-0", active ? "text-emerald-300" : "opacity-70")} />
+              <Icon className={cn("size-5 shrink-0", active ? "text-accent-light" : "opacity-70")} />
               {label}
             </Link>
           );

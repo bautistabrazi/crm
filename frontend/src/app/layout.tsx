@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { appearanceScript } from "@/modules/configuracion/appearance";
 import "./globals.css";
 
 /** Títulos, marca y montos destacados. */
@@ -25,7 +26,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       className={`${bricolage.variable} ${instrumentSans.variable} h-full antialiased`}
+      // El script de abajo pone el tema y el color antes de que cargue React.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );

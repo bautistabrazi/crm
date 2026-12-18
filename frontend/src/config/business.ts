@@ -2,8 +2,9 @@ import type { SalesChannel } from "@/types/common";
 
 /**
  * Configuración del negocio.
- * Es lo que hace al CRM adaptable: cada emprendimiento ajusta su nombre,
- * moneda y los canales por los que vende. Más adelante vendrá del backend.
+ * El nombre y los canales son los valores iniciales: cada negocio los cambia
+ * desde la pantalla Configuración (ver `modules/configuracion`).
+ * El idioma y la moneda por ahora son fijos. Más adelante vendrá del backend.
  */
 export interface BusinessConfig {
   name: string;

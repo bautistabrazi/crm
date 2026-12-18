@@ -13,6 +13,9 @@ Tiendanube, en el local, por WhatsApp o por donde sea.
 | Métricas | `/metricas` | Indicadores del negocio |
 | Contabilidad | `/contabilidad` | Ingresos, egresos y resultados |
 
+Además, **Configuración** (`/configuracion`, botón abajo a la derecha) permite cambiar
+el nombre y el logo del negocio, los canales de venta, el tema claro u oscuro y el color principal.
+
 ## Estructura
 
 ```
@@ -27,7 +30,7 @@ crm/
         │   └── (crm)/             # Grupo de rutas con el menú lateral
         │       ├── layout.tsx     # Menú + área de contenido
         │       ├── page.tsx       # Inicio
-        │       ├── ventas/  contactos/  productos/  metricas/  contabilidad/
+        │       ├── ventas/  contactos/  productos/  metricas/  contabilidad/  configuracion/
         ├── modules/               # Lógica y UI de cada módulo
         │   └── <modulo>/
         │       ├── components/    # Componentes propios del módulo
@@ -37,7 +40,7 @@ crm/
         │   ├── layout/            # Sidebar y estructura general
         │   └── ui/                # Componentes reutilizables (PageHeader, EmptyState…)
         ├── config/
-        │   ├── business.ts        # Nombre, moneda y canales del negocio
+        │   ├── business.ts        # Valores iniciales del negocio (moneda, idioma)
         │   └── modules.ts         # Registro de módulos (arma el menú y el inicio)
         ├── lib/                   # Utilidades (formato de moneda/fecha, cn)
         └── types/common.ts        # Tipos compartidos (canales, medios de pago…)
@@ -48,7 +51,8 @@ crm/
 - Las páginas en `app/` son finas: importan la vista desde `@/modules/<modulo>`.
 - Un módulo no importa archivos internos de otro módulo; usa su `index.ts`.
 - Nombres de archivo en `kebab-case`, componentes en `PascalCase`.
-- Para adaptar el CRM a un negocio se edita `config/business.ts` y los colores en `globals.css`.
+- Cada negocio se personaliza desde la pantalla Configuración (se guarda en el navegador).
+  Las paletas de color están en `globals.css` (`[data-accent]`); el idioma y la moneda, en `config/business.ts`.
 
 ## Desarrollo
 

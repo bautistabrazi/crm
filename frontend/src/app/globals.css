@@ -5,14 +5,12 @@
  * del CRM a cada negocio sin tocar los componentes.
  */
 :root {
+  color-scheme: light;
   --background: #f3f6f5;
   --foreground: #14211f;
   --surface: #ffffff;
   --border: #dbe3e0;
   --muted: #5b6965;
-  --accent: #0e7c66;
-  --accent-strong: #0a5f4e;
-  --accent-soft: #e1f1eb;
   --accent-foreground: #ffffff;
   --sidebar: #14211f;
   --sidebar-foreground: #c9d6d2;
@@ -20,6 +18,72 @@
   --warning-soft: #fdf0dc;
   --danger: #b42318;
   --danger-soft: #fdeceb;
+
+  /* Color principal: lo define la paleta elegida en Configuración (abajo). */
+  --accent: var(--accent-base);
+  --accent-hover: var(--accent-dark);
+  /* Texto y detalles en color sobre fondos suaves. */
+  --accent-strong: var(--accent-dark);
+  --accent-soft: color-mix(in oklab, var(--accent-base) 12%, var(--surface));
+}
+
+/* Tema oscuro: se activa desde Configuración (data-theme en <html>). */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f1715;
+  --foreground: #e4ece9;
+  --surface: #17221f;
+  --border: #2a3834;
+  --muted: #95a5a0;
+  --sidebar: #0a110f;
+  --sidebar-foreground: #b7c6c1;
+  --warning: #f0a24a;
+  --warning-soft: #3a2a12;
+  --danger: #f87169;
+  --danger-soft: #3d1916;
+
+  --accent: var(--accent-base-dark, var(--accent-base));
+  --accent-strong: var(--accent-light);
+  --accent-soft: color-mix(in oklab, var(--accent-base) 22%, var(--surface));
+}
+
+/*
+ * Paletas del color principal. Cada una define:
+ * base (botones, con texto blanco), dark (hover y texto sobre fondo claro)
+ * y light (texto sobre fondo oscuro). Todas superan 4,5:1 de contraste.
+ */
+:root,
+[data-accent="verde"] {
+  --accent-base: #0e7c66;
+  --accent-dark: #0a5f4e;
+  --accent-light: #6ee7b7;
+}
+[data-accent="azul"] {
+  --accent-base: #1f5fd1;
+  --accent-dark: #184bab;
+  --accent-light: #9ec0fa;
+}
+[data-accent="violeta"] {
+  --accent-base: #6b3fd4;
+  --accent-base-dark: #7442e0;
+  --accent-dark: #5531ad;
+  --accent-light: #c7b5f7;
+}
+[data-accent="frambuesa"] {
+  --accent-base: #c2255c;
+  --accent-dark: #9a1c48;
+  --accent-light: #f7a8c4;
+}
+[data-accent="terracota"] {
+  --accent-base: #b4501c;
+  --accent-dark: #8f3f15;
+  --accent-light: #f6b590;
+}
+[data-accent="grafito"] {
+  --accent-base: #44505c;
+  --accent-base-dark: #66737f;
+  --accent-dark: #323b44;
+  --accent-light: #c8d1da;
 }
 
 @theme inline {
@@ -30,6 +94,8 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-light: var(--accent-light);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
   --color-sidebar: var(--sidebar);

@@ -8,7 +8,7 @@ interface PanelProps {
   children: React.ReactNode;
 }
 
-/** Tarjeta con título para cada bloque de Métricas. */
+/** Tarjeta con título para agrupar un bloque de contenido. */
 export function Panel({ title, description, className, children }: PanelProps) {
   return (
     <section className={cn("min-w-0 rounded-2xl border border-border bg-surface p-5 sm:p-6", className)}>
