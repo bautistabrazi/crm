@@ -13,7 +13,7 @@ Tiendanube, en el local, por WhatsApp o por donde sea.
 | Métricas | `/metricas` | Indicadores del negocio |
 | Contabilidad | `/contabilidad` | Ingresos, egresos y resultados |
 
-Además, **Configuración** (`/configuracion`, botón abajo a la derecha) permite cambiar
+Además, **Configuración** (`/configuracion`, al final del menú) permite cambiar
 el nombre y el logo del negocio, los canales de venta, el tema claro u oscuro y el color principal.
 
 ## Estructura
