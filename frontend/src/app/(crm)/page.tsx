@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
-import { businessConfig } from "@/config/business";
 import { modules } from "@/config/modules";
+import { BusinessName } from "@/modules/configuracion";
 
 export default function HomePage() {
   return (
     <>
-      <PageHeader title={businessConfig.name} description="¿Qué querés gestionar hoy?" />
+      <PageHeader title={<BusinessName />} description="¿Qué querés gestionar hoy?" />
       <nav aria-label="Módulos" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {modules.map(({ id, href, label, description, icon: Icon }) => (
           <Link

@@ -80,7 +80,7 @@ export function RevenueChart({ points, monthly }: RevenueChartProps) {
                 <div
                   className={cn(
                     "w-full max-w-10 rounded-t transition-colors",
-                    active === i ? "bg-accent-strong" : "bg-accent",
+                    active === i ? "bg-accent-hover" : "bg-accent",
                   )}
                   style={{ height: `${(point.revenue / max) * 100}%` }}
                 />

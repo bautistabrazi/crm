@@ -1,5 +1,5 @@
 interface PageHeaderProps {
-  title: string;
+  title: React.ReactNode;
   description?: string;
   /** Botones de acción a la derecha del título (ej: "Nueva venta"). */
   actions?: React.ReactNode;
