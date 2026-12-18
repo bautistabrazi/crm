@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HomeIcon } from "@/components/ui/icons";
+import { HomeIcon, SettingsIcon } from "@/components/ui/icons";
 import { modules } from "@/config/modules";
 import { cn } from "@/lib/cn";
 import { BusinessLogo, BusinessName } from "@/modules/configuracion";
 
-const navItems = [{ id: "inicio", label: "Inicio", href: "/", icon: HomeIcon }, ...modules];
+const navItems = [
+  { id: "inicio", label: "Inicio", href: "/", icon: HomeIcon },
+  ...modules,
+  // Configuración va al final; en computadora queda pegada abajo del menú.
+  { id: "configuracion", label: "Configuración", href: "/configuracion", icon: SettingsIcon },
+];
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -26,7 +31,7 @@ export function Sidebar() {
 
       <nav
         aria-label="Módulos"
-        className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:pb-0"
+        className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:pb-6"
       >
         {navItems.map(({ id, label, href, icon: Icon }) => {
           const active = isActive(href);
@@ -37,6 +42,7 @@ export function Sidebar() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors",
+                id === "configuracion" && "md:mt-auto",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 active ? "bg-white/10 font-medium text-white" : "hover:bg-white/5 hover:text-white",
               )}
