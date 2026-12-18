@@ -7,10 +7,12 @@ interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   /** Texto fijo antes del valor, por ejemplo "$". */
   prefix?: string;
+  /** Texto fijo después del valor, por ejemplo "%". */
+  suffix?: string;
 }
 
 /** Input con su etiqueta y mensaje de error. */
-export function Field({ label, error, prefix, className, ...props }: FieldProps) {
+export function Field({ label, error, prefix, suffix, className, ...props }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
 
@@ -36,6 +38,7 @@ export function Field({ label, error, prefix, className, ...props }: FieldProps)
           className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-muted/60"
           {...props}
         />
+        {suffix && <span className="pr-3 text-muted">{suffix}</span>}
       </div>
       {/* Un error de solo espacios marca el campo en rojo sin mostrar texto. */}
       {error?.trim() && (

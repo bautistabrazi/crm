@@ -14,6 +14,7 @@ import type { Contact } from "@/modules/contactos";
 import type { Product } from "@/modules/productos";
 import type { PaymentMethod, SalesChannel } from "@/types/common";
 import { itemsSubtotal, saleNet, stockUsage } from "../calc";
+import { estimateFees } from "../fees";
 import { saleStatuses, saleStatusLabels } from "../labels";
 import type { SaleInput } from "../store";
 import type { Sale, SaleItem, SaleStatus } from "../types";
@@ -83,7 +84,7 @@ const paymentOptions = (Object.keys(paymentMethodLabels) as PaymentMethod[]).map
 const statusOptions = saleStatuses.map((value) => ({ value, label: saleStatusLabels[value] }));
 
 export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleFormProps) {
-  const { channels } = useSettings();
+  const { channels, channelFees } = useSettings();
   const [date, setDate] = useState(toDateInputValue(sale?.date));
   const [channel, setChannel] = useState<SalesChannel>(
     sale?.channel ?? channels[0] ?? "local",
@@ -99,6 +100,9 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
     sale?.shippingCost ? String(sale.shippingCost) : "",
   );
   const [fees, setFees] = useState(sale?.fees ? String(sale.fees) : "");
+  // La comisión se calcula sola hasta que se escribe a mano. Una venta vieja sin
+  // comisión también se calcula; una con comisión escrita la conserva.
+  const [feesAuto, setFeesAuto] = useState(sale ? (sale.feesAuto ?? sale.fees === 0) : true);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
     sale?.paymentMethod ?? "efectivo",
   );
@@ -180,9 +184,16 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
   const safe = (n: number) => (Number.isFinite(n) ? n : 0);
   const subtotal = safe(itemsSubtotal(items));
   const total = subtotal - safe(parseAmount(discount));
+
+  const validItems = items.filter((item) => Number.isFinite(item.quantity) && item.quantity > 0);
+  const estimate = estimateFees({ channel, items: validItems, total: Math.max(0, total) }, channelFees, productById);
+  // Se usa la calculada si está en automático y hay comisión configurada para este canal.
+  const useEstimate = feesAuto && estimate.configured;
+  const feesValue = useEstimate ? estimate.amount : safe(parseAmount(fees));
+
   const net = saleNet({
     total,
-    fees: safe(parseAmount(fees)),
+    fees: feesValue,
     shippingCost: safe(parseAmount(shippingCost)),
   });
 
@@ -235,7 +246,7 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
     if (!isValidAmount(discountValue)) newErrors.discount = "Monto válido (0 o más).";
     else if (discountValue > subtotal) newErrors.discount = "No puede superar el subtotal.";
     if (!isValidAmount(parseAmount(shippingCost))) newErrors.shippingCost = "Monto válido (0 o más).";
-    if (!isValidAmount(parseAmount(fees))) newErrors.fees = "Monto válido (0 o más).";
+    if (!useEstimate && !isValidAmount(parseAmount(fees))) newErrors.fees = "Monto válido (0 o más).";
 
     if (Object.keys(rowErrors).length > 0) newErrors.rows = rowErrors;
     setErrors(newErrors);
@@ -248,7 +259,8 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
       customerName: isOtherCustomer ? customerName.trim() : undefined,
       items,
       discount: discountValue,
-      fees: parseAmount(fees),
+      fees: useEstimate ? estimate.amount : parseAmount(fees),
+      feesAuto: useEstimate,
       shippingCost: parseAmount(shippingCost),
       total: subtotal - discountValue,
       status,
@@ -373,15 +385,32 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
           onChange={(e) => setShippingCost(e.target.value)}
           error={errors.shippingCost}
         />
-        <Field
-          label="Comisión del canal / pago"
-          inputMode="decimal"
-          prefix="$"
-          placeholder="0"
-          value={fees}
-          onChange={(e) => setFees(e.target.value)}
-          error={errors.fees}
-        />
+        <div className="flex flex-col gap-1">
+          <Field
+            label="Comisión del canal / pago"
+            inputMode="decimal"
+            prefix="$"
+            placeholder="0"
+            value={useEstimate ? String(estimate.amount) : fees}
+            onChange={(e) => {
+              setFeesAuto(false);
+              setFees(e.target.value);
+            }}
+            error={errors.fees}
+          />
+          {useEstimate && (
+            <p className="text-xs text-muted">Calculada con la comisión de {channelLabels[channel]}.</p>
+          )}
+          {!feesAuto && estimate.configured && (
+            <button
+              type="button"
+              onClick={() => setFeesAuto(true)}
+              className="self-start text-xs font-medium text-accent-strong hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Usar la calculada ({formatCurrency(estimate.amount)})
+            </button>
+          )}
+        </div>
         <SelectField
           label="Medio de pago"
           value={paymentMethod}

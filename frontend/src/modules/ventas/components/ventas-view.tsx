@@ -7,9 +7,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PlusIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/cn";
+import { formatCurrency } from "@/lib/format";
+import { useSettings } from "@/modules/configuracion";
 import { useContacts } from "@/modules/contactos";
 import { useProducts } from "@/modules/productos";
 import { isActive } from "../calc";
+import { salesMissingFees } from "../fees";
 import { saleStatusLabels } from "../labels";
 import { loadDemoSales, salesStore, useSales, type SaleInput } from "../store";
 import type { Sale, SaleStatus } from "../types";
@@ -36,6 +39,19 @@ export function VentasView() {
   const contacts = useContacts();
   const [form, setForm] = useState<FormState>(null);
   const [filter, setFilter] = useState<Filter>("todas");
+  const { channelFees } = useSettings();
+
+  // Ventas viejas sin comisión que, con las comisiones configuradas, deberían tenerla.
+  const missingFees = salesMissingFees(sales, channelFees, new Map(products.map((p) => [p.id, p])));
+  const missingTotal = missingFees.reduce((sum, m) => sum + m.amount, 0);
+
+  function completeFees() {
+    const count = missingFees.length;
+    const message = `¿Completar la comisión de ${count} ${count === 1 ? "venta" : "ventas"} por ${formatCurrency(missingTotal)} en total? Se calcula con las comisiones de Configuración y Productos.`;
+    if (window.confirm(message)) {
+      salesStore.applyFees(missingFees.map(({ sale, amount }) => ({ id: sale.id, fees: amount })));
+    }
+  }
 
   const editing = form !== null && form !== "new" ? form : undefined;
   // Más recientes primero.
@@ -87,6 +103,19 @@ export function VentasView() {
       ) : (
         <>
           <SalesSummary sales={sales} />
+
+          {missingFees.length > 0 && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm">
+              <p>
+                {missingFees.length === 1 ? "Hay 1 venta" : `Hay ${missingFees.length} ventas`} sin comisión
+                cargada en canales que cobran comisión. Con lo configurado serían{" "}
+                <strong className="tabular-nums">{formatCurrency(missingTotal)}</strong>.
+              </p>
+              <Button variant="secondary" onClick={completeFees}>
+                Completar comisiones
+              </Button>
+            </div>
+          )}
 
           <div role="group" aria-label="Filtrar por estado" className="mb-4 flex gap-1 overflow-x-auto">
             {filters.map((f) => (

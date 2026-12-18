@@ -1,4 +1,4 @@
-import type { BaseEntity, ID } from "@/types/common";
+import type { BaseEntity, ID, ProductChannelFee, SalesChannel } from "@/types/common";
 
 export type ProductUnit = "unidad" | "kg" | "litro" | "metro" | "servicio";
 
@@ -10,6 +10,11 @@ export interface Product extends BaseEntity {
   cost?: number;
   /** Observaciones libres. Solo se ven al editar el producto, no en el listado. */
   notes?: string;
+  /**
+   * Comisión de este producto en cada canal, si es distinta a la general
+   * (ej: en Mercado Libre la comisión depende de la categoría).
+   */
+  channelFees?: Partial<Record<SalesChannel, ProductChannelFee>>;
   // Campos previstos para próximas versiones del módulo.
   sku?: string;
   description?: string;

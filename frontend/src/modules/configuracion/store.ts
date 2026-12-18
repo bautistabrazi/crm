@@ -3,19 +3,37 @@
 import { useSyncExternalStore } from "react";
 import { businessConfig } from "@/config/business";
 import { channelLabels } from "@/config/labels";
-import type { SalesChannel } from "@/types/common";
+import type { ChannelFee, SalesChannel } from "@/types/common";
 import { accents, applyAppearance, SETTINGS_KEY, themes } from "./appearance";
 import type { Settings } from "./types";
 
 export const defaultSettings: Settings = {
   businessName: businessConfig.name,
   channels: businessConfig.channels,
+  channelFees: {},
   theme: "claro",
   accent: "verde",
 };
 
 const listeners = new Set<() => void>();
 let cache: Settings | null = null;
+
+const amount = (n: unknown) => (typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0);
+
+/** Se queda solo con comisiones de canales que existen y montos válidos. */
+function parseChannelFees(value: unknown): Settings["channelFees"] {
+  if (!value || typeof value !== "object") return {};
+  const result: Settings["channelFees"] = {};
+  for (const [channel, fee] of Object.entries(value as Record<string, Partial<ChannelFee>>)) {
+    if (!(channel in channelLabels) || !fee || typeof fee !== "object") continue;
+    result[channel as SalesChannel] = {
+      percent: Math.min(100, amount(fee.percent)),
+      perUnit: amount(fee.perUnit),
+      perSale: amount(fee.perSale),
+    };
+  }
+  return result;
+}
 
 /** Lee lo guardado y descarta valores que ya no existen, para no romper la pantalla. */
 function parse(raw: string | null): Settings {
@@ -31,6 +49,7 @@ function parse(raw: string | null): Settings {
           : defaultSettings.businessName,
       logo: typeof saved.logo === "string" && saved.logo.startsWith("data:image/") ? saved.logo : undefined,
       channels: channels.length > 0 ? channels : defaultSettings.channels,
+      channelFees: parseChannelFees(saved.channelFees),
       theme: themes.some((t) => t.id === saved.theme) ? saved.theme! : defaultSettings.theme,
       accent: accents.some((a) => a.id === saved.accent) ? saved.accent! : defaultSettings.accent,
     };
@@ -81,7 +100,7 @@ export const settingsStore = {
     notify();
   },
 
-  /** Vuelve todo a como venía, logo incluido. */
+  /** Vuelve todo a como venía, logo y comisiones incluidos. */
   reset() {
     window.localStorage.removeItem(SETTINGS_KEY);
     cache = null;

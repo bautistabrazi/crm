@@ -54,6 +54,11 @@ export const salesStore = {
     collection.update(id, data);
   },
 
+  /** Completa la comisión calculada en ventas ya cargadas. No toca el stock. */
+  applyFees(updates: { id: ID; fees: number }[]) {
+    for (const { id, fees } of updates) collection.update(id, { fees, feesAuto: true });
+  },
+
   /** Elimina la venta y devuelve al stock lo que había descontado. */
   remove(id: ID) {
     const current = collection.getAll().find((s) => s.id === id);

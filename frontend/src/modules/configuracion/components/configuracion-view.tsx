@@ -13,6 +13,7 @@ import { accents, themes } from "../appearance";
 import { prepareLogo } from "../logo";
 import { settingsStore, useSettings } from "../store";
 import { BusinessLogo } from "./business-logo";
+import { ChannelFeesPanel } from "./channel-fees-panel";
 
 const allChannels = Object.keys(channelLabels) as SalesChannel[];
 
@@ -56,7 +57,7 @@ export function ConfiguracionView() {
   }
 
   function reset() {
-    if (window.confirm("¿Volver a la configuración original? Se pierden el nombre, el logo, los canales y los colores que elegiste.")) {
+    if (window.confirm("¿Volver a la configuración original? Se pierden el nombre, el logo, los canales, las comisiones y los colores que elegiste.")) {
       setNameDraft(null);
       setLogoError(undefined);
       settingsStore.reset();
@@ -166,10 +167,11 @@ export function ConfiguracionView() {
         </Panel>
 
         <Panel
+          className="lg:col-span-2"
           title="Canales de venta"
           description="Los que elijas aparecen al cargar una venta. Las ventas ya cargadas no cambian."
         >
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {allChannels.map((channel) => {
               const enabled = settings.channels.includes(channel);
               const last = enabled && settings.channels.length === 1;
@@ -199,7 +201,13 @@ export function ConfiguracionView() {
           </div>
         </Panel>
 
-        <Panel title="Restablecer" description="Vuelve el nombre, el logo, los canales y los colores a como venían.">
+        <ChannelFeesPanel className="lg:col-span-2" />
+
+        <Panel
+          className="lg:col-span-2"
+          title="Restablecer"
+          description="Vuelve el nombre, el logo, los canales, las comisiones y los colores a como venían."
+        >
           <p className="mb-4 text-sm text-muted">
             No borra tus ventas, productos ni contactos.
           </p>
