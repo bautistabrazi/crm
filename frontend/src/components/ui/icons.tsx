@@ -82,6 +82,15 @@ export function LedgerIcon(props: IconProps) {
   );
 }
 
+export function ReceiptIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 2.5h10v15l-2-1.3-1.7 1.3-1.3-1.3-1.3 1.3L7 16.2 5 17.5z" />
+      <path d="M7.5 6.5h5M7.5 9.5h5M7.5 12.5h3" />
+    </Icon>
+  );
+}
+
 export function PencilIcon({ className = "size-4", ...props }: IconProps) {
   return (
     <Icon className={className} {...props}>
