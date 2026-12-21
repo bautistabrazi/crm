@@ -6,11 +6,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatStrip } from "@/components/ui/stat-strip";
 import { formatCurrency } from "@/lib/format";
 import { currentPeriod, periodLabel, shiftPeriod, summarize } from "../calc";
-import { useInvoices } from "../store";
+import { useInvoices, useJurisdictions } from "../store";
+import { GrossIncomePanel } from "./gross-income-panel";
 import { InvoicePanel } from "./invoice-panel";
 
 export function FacturacionView() {
   const allInvoices = useInvoices();
+  const jurisdictions = useJurisdictions();
   const [period, setPeriod] = useState(currentPeriod);
 
   const invoices = allInvoices
@@ -23,7 +25,7 @@ export function FacturacionView() {
     <>
       <PageHeader
         title="Facturación"
-        description="Calculadora rápida del IVA del mes: lo que facturaste contra lo que te facturaron."
+        description="Calculadora rápida del IVA y los ingresos brutos del mes."
         actions={
           <div role="group" aria-label="Mes" className="flex items-center gap-1">
             <Button
@@ -69,17 +71,25 @@ export function FacturacionView() {
           kind="emitida"
           period={period}
           invoices={invoices.filter((i) => i.kind === "emitida")}
+          jurisdictions={jurisdictions}
         />
         <InvoicePanel
           kind="recibida"
           period={period}
           invoices={invoices.filter((i) => i.kind === "recibida")}
+          jurisdictions={jurisdictions}
         />
       </div>
 
+      <GrossIncomePanel
+        invoices={invoices}
+        jurisdictions={jurisdictions}
+        vatBalance={summary.balance}
+      />
+
       <p className="mt-6 text-sm text-muted">
         Es una estimación: no descuenta percepciones, retenciones ni el saldo a favor de meses
-        anteriores. Para la declaración jurada, confirmalo con tu contador.
+        anteriores, y no aplica los coeficientes del Convenio Multilateral. Para la declaración jurada, confirmalo con tu contador.
       </p>
     </>
   );

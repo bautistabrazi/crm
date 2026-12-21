@@ -56,7 +56,7 @@ export const modules: ModuleDefinition[] = [
     id: "facturacion",
     label: "Facturación",
     href: "/facturacion",
-    description: "Calculá el IVA del mes: lo que facturaste contra lo que te facturaron.",
+    description: "Calculá el IVA y los ingresos brutos del mes.",
     icon: ReceiptIcon,
   },
 ];

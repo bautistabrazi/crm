@@ -16,4 +16,16 @@ export interface Invoice extends BaseEntity {
   rate: VatRate;
   /** Cliente, proveedor o concepto (opcional). */
   description?: string;
+  /**
+   * Provincia donde se hizo la venta, para ingresos brutos (solo facturas emitidas).
+   * Si falta, se toma la provincia principal.
+   */
+  province?: string;
+}
+
+/** Provincia donde pagás ingresos brutos, con la alícuota que te corresponde. */
+export interface Jurisdiction extends BaseEntity {
+  province: string;
+  /** Alícuota en porcentaje (ej: 3,5 = 3,5 %). */
+  rate: number;
 }
