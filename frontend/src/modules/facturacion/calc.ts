@@ -1,5 +1,5 @@
 import { businessConfig } from "@/config/business";
-import type { Invoice, VatRate } from "./types";
+import type { Invoice, Jurisdiction, VatRate } from "./types";
 
 export const vatRates: VatRate[] = [21, 10.5, 27, 0];
 
@@ -74,4 +74,32 @@ export function periodLabel(period: string): string {
   return new Intl.DateTimeFormat(businessConfig.locale, { month: "long", year: "numeric" }).format(
     new Date(year, month - 1, 1),
   );
+}
+
+export interface GrossIncomeRow {
+  jurisdiction: Jurisdiction;
+  /** Neto sin IVA de lo facturado en esa provincia. */
+  base: number;
+  tax: number;
+}
+
+/**
+ * Ingresos brutos estimados: neto facturado en cada provincia × su alícuota.
+ * Las facturas sin provincia (o de una que ya no está cargada) van a la principal.
+ */
+export function grossIncome(invoices: Invoice[], jurisdictions: Jurisdiction[]) {
+  const main = jurisdictions[0];
+  const bases = new Map<string, number>();
+  for (const invoice of invoices) {
+    if (invoice.kind !== "emitida" || !main) continue;
+    const province = jurisdictions.some((j) => j.province === invoice.province)
+      ? invoice.province!
+      : main.province;
+    bases.set(province, (bases.get(province) ?? 0) + invoice.net);
+  }
+  const rows: GrossIncomeRow[] = jurisdictions.map((jurisdiction) => {
+    const base = round2(bases.get(jurisdiction.province) ?? 0);
+    return { jurisdiction, base, tax: round2((base * jurisdiction.rate) / 100) };
+  });
+  return { rows, total: round2(rows.reduce((sum, row) => sum + row.tax, 0)) };
 }

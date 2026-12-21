@@ -10,13 +10,15 @@ import { SelectField } from "@/components/ui/select-field";
 import { formatCurrency } from "@/lib/format";
 import { invoiceTotal, invoiceVat, splitAmount, vatRates } from "../calc";
 import { invoicesStore } from "../store";
-import type { Invoice, InvoiceKind, VatRate } from "../types";
+import type { Invoice, InvoiceKind, Jurisdiction, VatRate } from "../types";
 
 interface InvoicePanelProps {
   kind: InvoiceKind;
   period: string;
   /** Facturas de este tipo en el mes elegido. */
   invoices: Invoice[];
+  /** Provincias de ingresos brutos; solo se usan en las facturas emitidas. */
+  jurisdictions: Jurisdiction[];
 }
 
 const texts: Record<InvoiceKind, { title: string; description: string; placeholder: string; vat: string }> = {
@@ -44,14 +46,21 @@ const modeOptions = [
   { value: "neto", label: "Neto sin IVA" },
 ];
 
-export function InvoicePanel({ kind, period, invoices }: InvoicePanelProps) {
+export function InvoicePanel({ kind, period, invoices, jurisdictions }: InvoicePanelProps) {
   const t = texts[kind];
   const [amount, setAmount] = useState<number | undefined>(undefined);
   const [rate, setRate] = useState<VatRate>(21);
   const [includesVat, setIncludesVat] = useState(true);
   const [description, setDescription] = useState("");
+  const [province, setProvince] = useState("");
   // Cambia después de agregar, para vaciar el campo del monto.
   const [formKey, setFormKey] = useState(0);
+
+  // Elegir provincia solo tiene sentido si factura en más de una.
+  const showProvince = kind === "emitida" && jurisdictions.length > 1;
+  const selectedProvince = jurisdictions.some((j) => j.province === province)
+    ? province
+    : jurisdictions[0]?.province;
 
   const preview = amount ? splitAmount(amount, rate, includesVat) : undefined;
   const totals = invoices.reduce(
@@ -72,6 +81,7 @@ export function InvoicePanel({ kind, period, invoices }: InvoicePanelProps) {
       net: preview.net,
       rate,
       description: description.trim() || undefined,
+      province: kind === "emitida" ? selectedProvince : undefined,
     });
     setAmount(undefined);
     setDescription("");
@@ -103,14 +113,23 @@ export function InvoicePanel({ kind, period, invoices }: InvoicePanelProps) {
             options={rateOptions}
           />
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
+          {showProvince && (
+            <SelectField
+              aria-label="Provincia"
+              value={selectedProvince}
+              onChange={(e) => setProvince(e.target.value)}
+              options={jurisdictions.map((j) => ({ value: j.province, label: j.province }))}
+              className="w-44"
+            />
+          )}
           <Field
             aria-label="Detalle (opcional)"
             placeholder={`${t.placeholder} (opcional)`}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             autoComplete="off"
-            className="flex-1"
+            className="min-w-40 flex-1"
           />
           <Button type="submit" disabled={!preview} className="h-11">
             <PlusIcon />
@@ -146,6 +165,13 @@ export function InvoicePanel({ kind, period, invoices }: InvoicePanelProps) {
                 <tr key={invoice.id} className="border-b border-border last:border-0">
                   <td className="max-w-40 truncate py-2 pr-3">
                     {invoice.description ?? <span className="text-muted">Sin detalle</span>}
+                    {showProvince && (
+                      <span className="block text-xs text-muted">
+                        {jurisdictions.some((j) => j.province === invoice.province)
+                          ? invoice.province
+                          : jurisdictions[0].province}
+                      </span>
+                    )}
                   </td>
                   <td className="py-2 pr-3 text-right">{formatCurrency(invoice.net)}</td>
                   <td className="py-2 pr-3 text-right whitespace-nowrap">
