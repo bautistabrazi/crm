@@ -1,0 +1,77 @@
+import { businessConfig } from "@/config/business";
+import type { Invoice, VatRate } from "./types";
+
+export const vatRates: VatRate[] = [21, 10.5, 27, 0];
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Separa un importe en neto, IVA y total, según si se escribió con o sin IVA. */
+export function splitAmount(amount: number, rate: VatRate, includesVat: boolean) {
+  const net = includesVat ? round2(amount / (1 + rate / 100)) : round2(amount);
+  const vat = includesVat ? round2(amount - net) : round2((net * rate) / 100);
+  return { net, vat, total: round2(net + vat) };
+}
+
+export function invoiceVat(invoice: Pick<Invoice, "net" | "rate">): number {
+  return round2((invoice.net * invoice.rate) / 100);
+}
+
+export function invoiceTotal(invoice: Pick<Invoice, "net" | "rate">): number {
+  return round2(invoice.net + invoiceVat(invoice));
+}
+
+export interface VatSummary {
+  /** Total facturado con IVA. */
+  billed: number;
+  /** IVA de lo que facturaste. */
+  debit: number;
+  /** Total que te facturaron con IVA. */
+  received: number;
+  /** IVA de lo que te facturaron. */
+  credit: number;
+  /** Positivo = IVA a pagar; negativo = saldo a favor. */
+  balance: number;
+}
+
+export function summarize(invoices: Invoice[]): VatSummary {
+  const s = { billed: 0, debit: 0, received: 0, credit: 0 };
+  for (const invoice of invoices) {
+    const vat = invoiceVat(invoice);
+    const total = invoiceTotal(invoice);
+    if (invoice.kind === "emitida") {
+      s.billed += total;
+      s.debit += vat;
+    } else {
+      s.received += total;
+      s.credit += vat;
+    }
+  }
+  return {
+    billed: round2(s.billed),
+    debit: round2(s.debit),
+    received: round2(s.received),
+    credit: round2(s.credit),
+    balance: round2(s.debit - s.credit),
+  };
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Mes actual como "AAAA-MM". */
+export function currentPeriod(date = new Date()): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+}
+
+/** Mueve un "AAAA-MM" la cantidad de meses indicada (puede ser negativa). */
+export function shiftPeriod(period: string, months: number): string {
+  const [year, month] = period.split("-").map(Number);
+  return currentPeriod(new Date(year, month - 1 + months, 1));
+}
+
+/** "2026-12" → "diciembre de 2026". */
+export function periodLabel(period: string): string {
+  const [year, month] = period.split("-").map(Number);
+  return new Intl.DateTimeFormat(businessConfig.locale, { month: "long", year: "numeric" }).format(
+    new Date(year, month - 1, 1),
+  );
+}

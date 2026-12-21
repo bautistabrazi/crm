@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
-import { BoxIcon, CartIcon, ChartIcon, LedgerIcon, UsersIcon } from "@/components/ui/icons";
+import { BoxIcon, CartIcon, ChartIcon, LedgerIcon, ReceiptIcon, UsersIcon } from "@/components/ui/icons";
 
 /**
  * Registro central de módulos del CRM.
@@ -51,5 +51,12 @@ export const modules: ModuleDefinition[] = [
     href: "/contabilidad",
     description: "Ingresos, egresos y resultados del período.",
     icon: LedgerIcon,
+  },
+  {
+    id: "facturacion",
+    label: "Facturación",
+    href: "/facturacion",
+    description: "Calculá el IVA del mes: lo que facturaste contra lo que te facturaron.",
+    icon: ReceiptIcon,
   },
 ];
