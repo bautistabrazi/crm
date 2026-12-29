@@ -1,3 +1,9 @@
+/**
+ * Tipos del módulo Contabilidad: describen la forma de los datos
+ * (qué campos tiene un egreso, un movimiento, un resumen).
+ * No tienen lógica: TypeScript los usa para avisar si falta un campo o
+ * si se pone un valor del tipo equivocado.
+ */
 import type { BaseEntity, ID, ISODate, PaymentMethod, SalesChannel } from "@/types/common";
 
 /** Rubros de los gastos generales (los que no son compras de mercadería ni de insumos). */
