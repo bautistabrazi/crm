@@ -4,11 +4,13 @@ import { useEffect, useRef } from "react";
 import { CloseIcon } from "./icons";
 
 interface DialogProps {
+  /** Título de la ventana. */
   title: string;
   /** Se llama al cerrar con Escape, con el botón de cerrar o al hacer clic afuera. */
   onClose: () => void;
   /** "lg" para formularios con más campos (ej: una venta). */
   size?: "md" | "lg";
+  /** Contenido de la ventana (normalmente un formulario). */
   children: React.ReactNode;
 }
 
@@ -17,8 +19,10 @@ interface DialogProps {
  * renderizala condicionalmente (`{abierto && <Dialog ... />}`).
  */
 export function Dialog({ title, onClose, size = "md", children }: DialogProps) {
+  // Referencia al <dialog> real del navegador, para poder abrirlo y cerrarlo.
   const ref = useRef<HTMLDialogElement>(null);
 
+  // Al aparecer en pantalla, se abre como ventana modal (bloquea lo de atrás).
   useEffect(() => {
     ref.current?.showModal();
   }, []);
@@ -28,6 +32,7 @@ export function Dialog({ title, onClose, size = "md", children }: DialogProps) {
       ref={ref}
       aria-label={title}
       onClose={onClose}
+      // Un clic en el fondo oscuro (fuera del contenido) cierra la ventana.
       onClick={(event) => {
         if (event.target === ref.current) ref.current.close();
       }}

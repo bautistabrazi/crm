@@ -1,3 +1,4 @@
+/** Diseño compartido por todas las pantallas del CRM (la carpeta (crm) no aparece en la dirección). */
 import { Sidebar } from "@/components/layout/sidebar";
 import { AppearanceSync } from "@/modules/configuracion";
 

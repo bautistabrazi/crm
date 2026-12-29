@@ -1,3 +1,4 @@
+/** Indicador de stock de un producto para la tabla. */
 import { cn } from "@/lib/cn";
 import { getStockLevel } from "../stock";
 import type { Product } from "../types";

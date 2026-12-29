@@ -1,3 +1,4 @@
+/** Ventas de ejemplo para probar el CRM sin cargar datos reales. */
 import type { Contact } from "@/modules/contactos";
 import type { Product } from "@/modules/productos";
 import type { NewEntity } from "@/lib/local-collection";
@@ -5,12 +6,16 @@ import type { PaymentMethod, SalesChannel } from "@/types/common";
 import { itemsSubtotal } from "./calc";
 import type { Sale, SaleStatus } from "./types";
 
+/** Una venta de ejemplo escrita de forma cómoda; `buildDemoSales` la convierte en una venta real. */
 interface DemoSale {
+  /** Hace cuántos días fue (0 = hoy), para que siempre caigan en fechas recientes. */
   daysAgo: number;
   channel: SalesChannel;
+  /** Nombre de un cliente de los contactos de ejemplo. */
   customer?: string;
   /** Cliente ocasional, que no está guardado en Clientes y proveedores. */
   customerName?: string;
+  /** Pares [nombre del producto de ejemplo, cantidad]. */
   items: [productName: string, quantity: number][];
   discount?: number;
   /** Porcentaje del total que se lleva el canal o el medio de pago. */
@@ -35,6 +40,13 @@ const demoSales: DemoSale[] = [
   { daysAgo: 12, channel: "mercadolibre", customer: "Lucía Fernández", items: [["Cargador USB-C 20W", 2]], feePercent: 14, shippingCost: 4200, status: "entregada", paymentMethod: "mercadopago" },
 ];
 
+/**
+ * Convierte las ventas de ejemplo en ventas listas para guardar: busca cada
+ * producto y cliente por nombre, calcula fechas, totales y comisiones.
+ *
+ * @param products Productos guardados (para tomar id, precio y costo).
+ * @param contacts Contactos guardados (para tomar el id del cliente).
+ */
 export function buildDemoSales(products: Product[], contacts: Contact[]): NewEntity<Sale>[] {
   const today = new Date();
 

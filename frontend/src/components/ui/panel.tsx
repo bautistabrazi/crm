@@ -4,6 +4,7 @@ interface PanelProps {
   title: string;
   /** Aclaración breve debajo del título. */
   description?: string;
+  /** Clases extra para el contenedor. */
   className?: string;
   children: React.ReactNode;
 }

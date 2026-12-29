@@ -1,3 +1,4 @@
+/** Pantalla Ventas (/ventas): resumen, aviso de comisiones, filtro por estado, tabla y formulario. */
 "use client";
 
 import { useState } from "react";
@@ -22,8 +23,10 @@ import { SalesTable } from "./sales-table";
 
 /** null = cerrado, "new" = creando, Sale = editando esa venta. */
 type FormState = null | "new" | Sale;
+/** Qué ventas se muestran. */
 type Filter = "todas" | SaleStatus;
 
+/** Botones del filtro, con su texto. */
 const filters: { value: Filter; label: string }[] = [
   { value: "todas", label: "Todas" },
   { value: "pendiente", label: "Pendientes" },
@@ -33,6 +36,7 @@ const filters: { value: Filter; label: string }[] = [
   { value: "cancelada", label: "Canceladas" },
 ];
 
+/** Pantalla de Ventas. */
 export function VentasView() {
   const sales = useSales();
   const products = useProducts();
@@ -45,6 +49,7 @@ export function VentasView() {
   const missingFees = salesMissingFees(sales, channelFees, new Map(products.map((p) => [p.id, p])));
   const missingTotal = missingFees.reduce((sum, m) => sum + m.amount, 0);
 
+  /** Pide confirmación y completa la comisión de las ventas viejas que no la tienen. */
   function completeFees() {
     const count = missingFees.length;
     const message = `¿Completar la comisión de ${count} ${count === 1 ? "venta" : "ventas"} por ${formatCurrency(missingTotal)} en total? Se calcula con las comisiones de Configuración y Productos.`;
@@ -53,18 +58,21 @@ export function VentasView() {
     }
   }
 
+  // La venta que se está editando (si la ventana está abierta en modo edición).
   const editing = form !== null && form !== "new" ? form : undefined;
   // Más recientes primero.
   const visible = (filter === "todas" ? sales : sales.filter((s) => s.status === filter)).toSorted(
     (a, b) => b.date.localeCompare(a.date) || b.number - a.number,
   );
 
+  /** Guarda lo que devolvió el formulario (crea o edita) y cierra la ventana. */
   function handleSubmit(values: SaleInput) {
     if (editing) salesStore.update(editing.id, values);
     else salesStore.create(values);
     setForm(null);
   }
 
+  /** Pide confirmación y, si se acepta, elimina la venta (devolviendo el stock). */
   function handleDelete(sale: Sale) {
     const stockNote = isActive(sale) ? " Los productos vuelven al stock." : "";
     if (window.confirm(`¿Eliminar la venta #${sale.number}?${stockNote} Esta acción no se puede deshacer.`)) {

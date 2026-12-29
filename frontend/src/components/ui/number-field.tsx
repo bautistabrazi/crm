@@ -13,6 +13,7 @@ interface NumberFieldProps extends Omit<FieldProps, "value" | "onChange" | "erro
   max?: number;
 }
 
+/** Convierte lo escrito en número (acepta coma decimal); vacío → undefined. */
 const parse = (text: string) => (text.trim() === "" ? undefined : Number(text.replace(",", ".")));
 
 /**
@@ -20,6 +21,7 @@ const parse = (text: string) => (text.trim() === "" ? undefined : Number(text.re
  * Si lo escrito no es válido, lo marca y no lo guarda; al salir del campo vuelve al último valor bueno.
  */
 export function NumberField({ value, onCommit, max, onBlur, ...props }: NumberFieldProps) {
+  // Lo que se está escribiendo (null = no se está editando, se muestra el valor guardado).
   const [draft, setDraft] = useState<string | null>(null);
   const parsed = draft === null ? value : parse(draft);
   let error: string | undefined;

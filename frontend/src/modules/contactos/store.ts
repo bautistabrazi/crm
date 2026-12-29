@@ -1,3 +1,4 @@
+/** Dónde se guardan los clientes y proveedores. */
 "use client";
 
 import { useSyncExternalStore } from "react";
@@ -11,7 +12,10 @@ export const contactsStore = createLocalCollection<Contact>("crm.contactos", {
   seed: () => demoContacts,
 });
 
-/** Lista de clientes y proveedores; se actualiza sola ante cada cambio. */
+/**
+ * Hook de React con la lista de clientes y proveedores.
+ * La pantalla que lo usa se vuelve a dibujar sola ante cada cambio.
+ */
 export function useContacts(): Contact[] {
   return useSyncExternalStore(
     contactsStore.subscribe,

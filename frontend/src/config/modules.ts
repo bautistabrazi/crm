@@ -8,13 +8,19 @@ import { BoxIcon, CartIcon, ChartIcon, LedgerIcon, ReceiptIcon, UsersIcon } from
  * `src/modules/<id>` y su ruta en `src/app/(crm)/<id>`.
  */
 export interface ModuleDefinition {
+  /** Identificador interno; coincide con el nombre de la carpeta del módulo. */
   id: string;
+  /** Nombre que se muestra en el menú. */
   label: string;
+  /** Dirección de la pantalla (ej: "/ventas"). */
   href: string;
+  /** Texto de la tarjeta en la pantalla de inicio. */
   description: string;
+  /** Ícono del menú y de la tarjeta. */
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
+/** Los módulos, en el orden en que aparecen en el menú. */
 export const modules: ModuleDefinition[] = [
   {
     id: "ventas",

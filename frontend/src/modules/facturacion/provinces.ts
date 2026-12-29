@@ -1,3 +1,5 @@
+/** Lista fija de provincias para el módulo Facturación. */
+
 /** Las 24 jurisdicciones que cobran ingresos brutos. */
 export const provinces = [
   "Buenos Aires",

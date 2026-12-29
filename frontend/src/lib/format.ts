@@ -1,5 +1,10 @@
+/**
+ * Funciones para mostrar números y fechas con el formato argentino
+ * ($ 1.234,56 · 29 dic 2026). Todas usan el idioma y la moneda de `config/business.ts`.
+ */
 import { businessConfig } from "@/config/business";
 
+/** Monto con centavos (ej: "$ 1.234,56"). Para tablas y formularios. */
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat(businessConfig.locale, {
     style: "currency",
@@ -7,6 +12,7 @@ export function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
+/** Fecha corta legible (ej: "29 dic 2026"). Acepta texto ISO o un Date. */
 export function formatDate(date: string | Date): string {
   return new Intl.DateTimeFormat(businessConfig.locale, {
     dateStyle: "medium",
@@ -25,6 +31,7 @@ export function formatMoney(amount: number): string {
 /** Monto abreviado para ejes de gráficos (ej: "$ 120 mil", "$ 1,3 M"). */
 export function formatMoneyShort(amount: number): string {
   const abs = Math.abs(amount);
+  // Formatea con hasta un decimal (1,3 M).
   const number = (n: number) =>
     new Intl.NumberFormat(businessConfig.locale, { maximumFractionDigits: 1 }).format(n);
   if (abs >= 1_000_000) return `$ ${number(amount / 1_000_000)} M`;
@@ -40,6 +47,7 @@ export function formatPercent(ratio: number): string {
   }).format(ratio);
 }
 
+/** Número con separador de miles (ej: 12500 → "12.500"). */
 export function formatNumber(n: number): string {
   return new Intl.NumberFormat(businessConfig.locale).format(n);
 }

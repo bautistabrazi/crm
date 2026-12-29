@@ -1,12 +1,16 @@
+/** Selector de período (Hoy, 7 días, Este mes…). Lo usan Métricas y Contabilidad. */
 import { cn } from "@/lib/cn";
 import { periods } from "../period";
 import type { PeriodId } from "../types";
 
 interface PeriodPickerProps {
+  /** Período elegido ahora. */
   value: PeriodId;
+  /** Se llama al tocar otro período. */
   onChange: (period: PeriodId) => void;
 }
 
+/** Fila de botones; el elegido se ve resaltado. */
 export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
   return (
     <div

@@ -1,3 +1,4 @@
+/** Conecta Productos con las ventas, para mostrar cuánto se vendió de cada uno. */
 "use client";
 
 import { useSalesByProduct } from "@/modules/metricas";

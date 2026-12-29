@@ -1,5 +1,8 @@
+/** Un indicador de la franja. */
 export interface StatItem {
+  /** Nombre (ej: "Facturado"). */
   label: string;
+  /** Valor ya formateado (ej: "$ 120.000"). */
   value: string;
   /** Resalta el valor en color de advertencia. */
   highlight?: boolean;

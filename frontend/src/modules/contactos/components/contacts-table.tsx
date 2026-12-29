@@ -1,16 +1,22 @@
+/** Tabla con la lista de clientes y proveedores. */
 import { RowActions } from "@/components/ui/row-actions";
 import { cn } from "@/lib/cn";
 import { contactKindLabels } from "../labels";
 import type { Contact } from "../types";
 
 interface ContactsTableProps {
+  /** Contactos a mostrar, ya filtrados y ordenados. */
   contacts: Contact[];
+  /** Se llama al tocar el lápiz de una fila. */
   onEdit: (contact: Contact) => void;
+  /** Se llama al tocar el tacho de una fila. */
   onDelete: (contact: Contact) => void;
 }
 
+/** Guion gris para los datos que no están cargados. */
 const empty = <span className="text-muted/60">—</span>;
 
+/** Dibuja la tabla, con botones de editar y eliminar en cada fila. */
 export function ContactsTable({ contacts, onEdit, onDelete }: ContactsTableProps) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-surface">

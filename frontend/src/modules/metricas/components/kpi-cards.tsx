@@ -1,14 +1,19 @@
+/** Las cuatro tarjetas principales de Métricas, con la comparación contra el período anterior. */
 import { cn } from "@/lib/cn";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
 import { change } from "../calc";
 import type { Summary } from "../types";
 
 interface KpiCardsProps {
+  /** Números del período elegido. */
   current: Summary;
+  /** Números del período anterior del mismo largo, para comparar. */
   previous: Summary;
 }
 
+/** Facturación, ingreso neto, ganancia y cantidad de ventas. */
 export function KpiCards({ current, previous }: KpiCardsProps) {
+  // Si ningún producto vendido tiene costo, la ganancia no se puede calcular.
   const noCost = current.costCoverage === 0;
   const partialCost = !noCost && current.missingCost.length > 0;
 
@@ -48,9 +53,13 @@ export function KpiCards({ current, previous }: KpiCardsProps) {
   );
 }
 
+/** Datos de una tarjeta. */
 interface CardProps {
+  /** Título (ej: "Facturación"). */
   label: string;
+  /** Número grande, ya formateado. */
   value: string;
+  /** Aclaración debajo del número. */
   detail: string;
   /** Aviso en color de advertencia (ej: productos sin costo). */
   note?: string;
@@ -60,6 +69,7 @@ interface CardProps {
   accent?: boolean;
 }
 
+/** Una tarjeta con título, número, aclaración y variación. */
 function Card({ label, value, detail, note, delta, accent }: CardProps) {
   return (
     <div

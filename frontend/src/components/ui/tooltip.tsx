@@ -3,6 +3,7 @@ import { useId } from "react";
 interface TooltipProps {
   /** Texto breve que aparece al pasar el mouse o al enfocar con el teclado. */
   content: string;
+  /** Elemento sobre el que se pasa el mouse. */
   children: React.ReactNode;
 }
 

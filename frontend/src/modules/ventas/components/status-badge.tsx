@@ -1,7 +1,9 @@
+/** Etiqueta de color con el estado de una venta. */
 import { cn } from "@/lib/cn";
 import { saleStatusLabels } from "../labels";
 import type { SaleStatus } from "../types";
 
+/** Colores de cada estado. */
 const styles: Record<SaleStatus, string> = {
   pendiente: "bg-warning-soft text-warning",
   pagada: "bg-accent-soft text-accent-strong",
@@ -10,6 +12,7 @@ const styles: Record<SaleStatus, string> = {
   cancelada: "bg-danger-soft text-danger",
 };
 
+/** Dibuja la etiqueta del estado (ej: "Pagada" en verde). */
 export function StatusBadge({ status }: { status: SaleStatus }) {
   return (
     <span

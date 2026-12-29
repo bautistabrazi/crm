@@ -1,10 +1,15 @@
+/** Tipos del módulo Productos. */
 import type { BaseEntity, ID, ProductChannelFee, SalesChannel } from "@/types/common";
 
+/** Cómo se mide el producto (previsto para más adelante). */
 export type ProductUnit = "unidad" | "kg" | "litro" | "metro" | "servicio";
 
+/** Un producto del catálogo. */
 export interface Product extends BaseEntity {
   name: string;
+  /** Precio de venta por unidad. */
   price: number;
+  /** Unidades disponibles. Las ventas lo descuentan solas. */
   stock: number;
   /** Lo que le cuesta al negocio cada unidad. Opcional: sin costo no se calcula su ganancia. */
   cost?: number;

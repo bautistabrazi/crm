@@ -1,3 +1,4 @@
+/** Logo y nombre del negocio, tal como están en Configuración. */
 "use client";
 
 import { cn } from "@/lib/cn";

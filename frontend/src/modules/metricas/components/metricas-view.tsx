@@ -1,3 +1,4 @@
+/** Pantalla Métricas (/metricas): indicadores, gráfico, ranking, cascada y canales. */
 "use client";
 
 import { useMemo, useState } from "react";
@@ -17,11 +18,13 @@ import { PeriodPicker } from "./period-picker";
 import { RevenueChart } from "./revenue-chart";
 import { TopProducts } from "./top-products";
 
+/** Pantalla de Métricas. Todo se recalcula al cambiar las ventas, los productos o el período. */
 export function MetricasView() {
   const sales = useSales();
   const products = useProducts();
   const [period, setPeriod] = useState<PeriodId>("30dias");
 
+  // useMemo guarda las cuentas y solo las rehace si cambian las ventas, los productos o el período.
   const data = useMemo(() => {
     const range = periodRange(period);
     const current = collectedIn(sales, range);
