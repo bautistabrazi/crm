@@ -1,3 +1,4 @@
+/** Datos de ejemplo del módulo Productos. */
 import type { NewEntity } from "@/lib/local-collection";
 import type { Product } from "./types";
 

@@ -1,3 +1,7 @@
+/**
+ * Esqueleto de todo el sitio: la etiqueta <html>, las fuentes y el tema.
+ * Next.js lo usa para todas las páginas; cada página se dibuja en `children`.
+ */
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { appearanceScript } from "@/modules/configuracion/appearance";
@@ -15,12 +19,14 @@ const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
 });
 
+/** Título de la pestaña del navegador ("Ventas | CRM") y descripción del sitio. */
 export const metadata: Metadata = {
   title: { template: "%s | CRM", default: "CRM" },
   description:
     "CRM para administrar tu negocio: ventas, clientes, productos, métricas y contabilidad.",
 };
 
+/** Estructura base del HTML; `children` es la página que se está viendo. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

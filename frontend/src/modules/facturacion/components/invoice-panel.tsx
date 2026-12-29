@@ -1,3 +1,4 @@
+/** Panel para cargar facturas emitidas o recibidas del mes y ver su IVA. */
 "use client";
 
 import { useState } from "react";
@@ -13,7 +14,9 @@ import { invoicesStore } from "../store";
 import type { Invoice, InvoiceKind, Jurisdiction, VatRate } from "../types";
 
 interface InvoicePanelProps {
+  /** Emitidas (lo que facturaste) o recibidas (lo que te facturaron). */
   kind: InvoiceKind;
+  /** Mes elegido, "AAAA-MM"; las facturas nuevas se guardan en ese mes. */
   period: string;
   /** Facturas de este tipo en el mes elegido. */
   invoices: Invoice[];
@@ -21,6 +24,7 @@ interface InvoicePanelProps {
   jurisdictions: Jurisdiction[];
 }
 
+/** Textos del panel según el tipo de factura. */
 const texts: Record<InvoiceKind, { title: string; description: string; placeholder: string; vat: string }> = {
   emitida: {
     title: "Lo que facturaste",
@@ -36,6 +40,7 @@ const texts: Record<InvoiceKind, { title: string; description: string; placehold
   },
 };
 
+// Opciones de los desplegables, armadas una sola vez.
 const rateOptions = vatRates.map((rate) => ({
   value: String(rate),
   label: `${String(rate).replace(".", ",")} %`,
@@ -46,6 +51,7 @@ const modeOptions = [
   { value: "neto", label: "Neto sin IVA" },
 ];
 
+/** Formulario rápido arriba y tabla con las facturas del mes abajo. */
 export function InvoicePanel({ kind, period, invoices, jurisdictions }: InvoicePanelProps) {
   const t = texts[kind];
   const [amount, setAmount] = useState<number | undefined>(undefined);
@@ -62,7 +68,9 @@ export function InvoicePanel({ kind, period, invoices, jurisdictions }: InvoiceP
     ? province
     : jurisdictions[0]?.province;
 
+  // Neto, IVA y total del monto que se está escribiendo, para mostrarlos antes de agregar.
   const preview = amount ? splitAmount(amount, rate, includesVat) : undefined;
+  // Totales de la tabla.
   const totals = invoices.reduce(
     (acc, invoice) => ({
       net: acc.net + invoice.net,
@@ -72,6 +80,7 @@ export function InvoicePanel({ kind, period, invoices, jurisdictions }: InvoiceP
     { net: 0, vat: 0, total: 0 },
   );
 
+  /** Guarda la factura con su neto calculado y vacía el monto y el detalle. */
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!preview) return;

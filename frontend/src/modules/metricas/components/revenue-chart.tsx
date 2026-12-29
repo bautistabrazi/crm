@@ -1,3 +1,4 @@
+/** Gráfico de barras con la facturación por día o por mes. */
 "use client";
 
 import { useState } from "react";
@@ -6,11 +7,13 @@ import { formatMoney, formatMoneyShort } from "@/lib/format";
 import type { DailyPoint } from "../types";
 
 interface RevenueChartProps {
+  /** Una barra por día o mes, en orden. */
   points: DailyPoint[];
   /** true si cada barra es un mes en vez de un día. */
   monthly: boolean;
 }
 
+// Formatos de fecha para los ejes y el detalle (ej: "29 dic", "lun 29", "diciembre de 2026").
 const dayLabel = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short" });
 const weekdayLabel = new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric" });
 const monthLabel = new Intl.DateTimeFormat("es-AR", { month: "short" });
@@ -27,14 +30,17 @@ function niceMax(value: number): number {
 
 /** Barras de facturación por día o por mes, con detalle al pasar el mouse. */
 export function RevenueChart({ points, monthly }: RevenueChartProps) {
+  // Barra que tiene el mouse o el foco encima (null = ninguna).
   const [active, setActive] = useState<number | null>(null);
   const max = niceMax(Math.max(...points.map((p) => p.revenue)));
   const ticks = [max, max / 2, 0];
 
   // Con muchas barras se muestran algunas fechas para que no se pisen.
   const labelEvery = points.length <= 8 ? 1 : points.length <= 16 ? 2 : Math.ceil(points.length / 6);
+  // Fecha corta para el eje de abajo.
   const short = (d: Date) =>
     monthly ? monthLabel.format(d) : points.length <= 8 ? weekdayLabel.format(d) : dayLabel.format(d);
+  // Fecha completa para el detalle al pasar el mouse.
   const long = (d: Date) => (monthly ? fullMonthLabel.format(d) : fullDayLabel.format(d));
 
   const hovered = active !== null ? points[active] : null;

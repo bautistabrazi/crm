@@ -1,10 +1,13 @@
+/** Gráfico de cascada "De la facturación a la ganancia". */
 import { cn } from "@/lib/cn";
 import { formatMoney, formatPercent } from "@/lib/format";
 import type { Summary } from "../types";
 
+/** Un renglón de la cascada. */
 interface Step {
   label: string;
   amount: number;
+  /** total = lo facturado; minus = se descuenta; unknown = sin costo cargado; result = ganancia. */
   kind: "total" | "minus" | "unknown" | "result";
 }
 
@@ -24,8 +27,11 @@ export function MoneyFlow({ summary }: { summary: Summary }) {
     { label: "Ganancia", amount: summary.profit, kind: "result" },
   ];
 
+  // Todo se mide como porcentaje de lo facturado (|| 1 evita dividir por 0).
   const base = summary.revenue || 1;
+  // Monto → ancho o posición de la barra en % (entre 0 y 100).
   const pct = (n: number) => `${Math.max(0, Math.min(100, (n / base) * 100))}%`;
+  // Lo que va quedando después de cada descuento; ahí arranca la barra siguiente.
   let remaining = summary.revenue;
 
   return (

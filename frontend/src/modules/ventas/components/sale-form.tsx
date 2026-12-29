@@ -1,3 +1,8 @@
+/**
+ * Formulario para registrar o editar una venta: cliente, productos, descuento,
+ * envío, comisión (calculada sola), medio de pago y estado. Muestra los totales
+ * en vivo y revisa que haya stock antes de guardar.
+ */
 "use client";
 
 import { useState } from "react";
@@ -22,15 +27,21 @@ import type { Sale, SaleItem, SaleStatus } from "../types";
 interface SaleFormProps {
   /** Si se pasa, el formulario edita esa venta; si no, crea una nueva. */
   sale?: Sale;
+  /** Catálogo, para elegir productos y revisar el stock. */
   products: Product[];
+  /** Para elegir el cliente. */
   contacts: Contact[];
+  /** Se llama con los datos ya validados al guardar. */
   onSubmit: (values: SaleInput) => void;
+  /** Se llama al tocar "Cancelar". */
   onCancel: () => void;
 }
 
 /** Fila de producto tal como se edita (texto) antes de convertirla a número. */
 interface ItemRow {
+  /** Id interno de la fila, para que React no las confunda al agregar o quitar. */
   key: string;
+  /** "" = todavía no se eligió producto. */
   productId: string;
   quantity: string;
   unitPrice: string;
@@ -38,12 +49,14 @@ interface ItemRow {
   unitCost?: number;
 }
 
+/** Errores de una fila de producto. */
 interface RowErrors {
   product?: string;
   quantity?: string;
   unitPrice?: string;
 }
 
+/** Errores de todo el formulario; `rows` tiene los de cada fila por su `key`. */
 interface Errors {
   date?: string;
   customerName?: string;
@@ -57,6 +70,7 @@ interface Errors {
 /** Valor de la lista de clientes para "Otro": se escribe el nombre a mano. */
 const OTHER_CUSTOMER = "__otro__";
 
+/** Fila vacía para un producto nuevo (cantidad 1). */
 const newRow = (): ItemRow => ({
   key: crypto.randomUUID(),
   productId: "",
@@ -64,6 +78,7 @@ const newRow = (): ItemRow => ({
   unitPrice: "",
 });
 
+/** Convierte un renglón guardado en una fila editable (al editar una venta). */
 const toRow = (item: SaleItem): ItemRow => ({
   key: crypto.randomUUID(),
   productId: item.productId ?? "",
@@ -74,8 +89,10 @@ const toRow = (item: SaleItem): ItemRow => ({
 
 /** Convierte un monto escrito por el usuario ("1500,50") a número; vacío = 0. */
 const parseAmount = (value: string) => (value.trim() === "" ? 0 : Number(value.replace(",", ".")));
+/** true si es un número válido y no negativo. */
 const isValidAmount = (n: number) => Number.isFinite(n) && n >= 0;
 
+// Opciones de los desplegables, armadas una sola vez.
 const paymentOptions = (Object.keys(paymentMethodLabels) as PaymentMethod[]).map((value) => ({
   value,
   label: paymentMethodLabels[value],
@@ -83,6 +100,10 @@ const paymentOptions = (Object.keys(paymentMethodLabels) as PaymentMethod[]).map
 
 const statusOptions = saleStatuses.map((value) => ({ value, label: saleStatusLabels[value] }));
 
+/**
+ * Formulario de venta. Cada campo vive en su propio estado; los totales, la
+ * comisión y los errores se recalculan en cada cambio.
+ */
 export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleFormProps) {
   const { channels, channelFees } = useSettings();
   const [date, setDate] = useState(toDateInputValue(sale?.date));
@@ -151,10 +172,12 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
 
   // --- Filas de productos ---------------------------------------------------
 
+  /** Cambia algunos campos de una fila de producto. */
   function updateRow(key: string, changes: Partial<ItemRow>) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...changes } : row)));
   }
 
+  /** Al elegir un producto, completa su precio de lista y copia su costo. */
   function selectProduct(key: string, productId: string) {
     const product = productById.get(productId);
     updateRow(key, {
@@ -163,6 +186,7 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
     });
   }
 
+  /** Nombre a guardar del producto: el actual, o el que tenía en la venta si ya no existe. */
   function describe(productId: string): string {
     return (
       productById.get(productId)?.name ??
@@ -171,6 +195,7 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
     );
   }
 
+  // Las filas convertidas a renglones de venta (con números), para calcular y guardar.
   const items: SaleItem[] = rows.map((row) => ({
     productId: row.productId || undefined,
     description: describe(row.productId),
@@ -181,6 +206,7 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
 
   // --- Totales en vivo ------------------------------------------------------
 
+  // Si algo escrito no es un número, cuenta como 0 en los totales en vivo.
   const safe = (n: number) => (Number.isFinite(n) ? n : 0);
   const subtotal = safe(itemsSubtotal(items));
   const total = subtotal - safe(parseAmount(discount));
@@ -199,11 +225,17 @@ export function SaleForm({ sale, products, contacts, onSubmit, onCancel }: SaleF
 
   // --- Guardar --------------------------------------------------------------
 
+  /**
+   * Valida todo (fecha, cliente, cada producto, stock y montos), marca los
+   * errores y, si no hay ninguno, entrega la venta lista para guardar.
+   */
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    // Evita que el navegador recargue la página, que es lo que hace un <form> por defecto.
     event.preventDefault();
 
     const newErrors: Errors = {};
     const rowErrors: Record<string, RowErrors> = {};
+    // Agrega un mensaje de error a un campo de una fila.
     const addRowError = (key: string, field: keyof RowErrors, message: string) => {
       rowErrors[key] = { ...rowErrors[key], [field]: message };
     };

@@ -1,3 +1,4 @@
+/** Tabla con la lista de ventas. */
 import { RowActions } from "@/components/ui/row-actions";
 import { channelLabels } from "@/config/labels";
 import { cn } from "@/lib/cn";
@@ -8,12 +9,17 @@ import type { Sale } from "../types";
 import { StatusBadge } from "./status-badge";
 
 interface SalesTableProps {
+  /** Ventas a mostrar, ya filtradas y ordenadas. */
   sales: Sale[];
+  /** Para mostrar el nombre del cliente de cada venta. */
   contacts: Contact[];
+  /** Se llama al tocar el lápiz de una fila. */
   onEdit: (sale: Sale) => void;
+  /** Se llama al tocar el tacho de una fila. */
   onDelete: (sale: Sale) => void;
 }
 
+/** Resumen corto de los productos: "2 × Taza y 1 más". */
 function describeItems(sale: Sale): string {
   const [first, ...rest] = sale.items;
   if (!first) return "—";
@@ -21,7 +27,9 @@ function describeItems(sale: Sale): string {
   return rest.length > 0 ? `${main} y ${rest.length} más` : main;
 }
 
+/** Dibuja la tabla. Las canceladas muestran el total tachado. */
 export function SalesTable({ sales, contacts, onEdit, onDelete }: SalesTableProps) {
+  // Diccionario id → nombre, para buscar rápido el cliente de cada venta.
   const contactName = new Map(contacts.map((c) => [c.id, c.name]));
 
   return (

@@ -1,3 +1,4 @@
+/** Panel de Configuración para cargar la comisión de cada canal de venta. */
 "use client";
 
 import { NumberField } from "@/components/ui/number-field";
@@ -6,12 +7,20 @@ import { channelLabels } from "@/config/labels";
 import type { ChannelFee, SalesChannel } from "@/types/common";
 import { settingsStore, useSettings } from "../store";
 
+/** Comisión vacía: un canal que no cobra nada. */
 const EMPTY: ChannelFee = { percent: 0, perUnit: 0, perSale: 0 };
 
 /** Lo que cobra cada canal habilitado, para calcular sola la comisión de cada venta. */
 export function ChannelFeesPanel({ className }: { className?: string }) {
   const { channels, channelFees } = useSettings();
 
+  /**
+   * Guarda un campo de la comisión de un canal sin tocar los demás.
+   *
+   * @param channel Canal que se está editando.
+   * @param field Qué parte: porcentaje, fijo por unidad o fijo por venta.
+   * @param value Valor nuevo (vacío = 0).
+   */
   function change(channel: SalesChannel, field: keyof ChannelFee, value: number | undefined) {
     const current = settingsStore.get().channelFees;
     settingsStore.update({

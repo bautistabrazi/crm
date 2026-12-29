@@ -1,20 +1,26 @@
 import { useId } from "react";
 import { cn } from "@/lib/cn";
 
+/** Una opción del desplegable. */
 export interface SelectOption {
+  /** Lo que se guarda. */
   value: string;
+  /** Lo que se ve. */
   label: string;
 }
 
 interface SelectFieldProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   /** Si se omite, el campo se muestra sin etiqueta visible (usar `aria-label`). */
   label?: string;
+  /** Mensaje de error debajo del campo. */
   error?: string;
+  /** Opciones a elegir, en orden. */
   options: SelectOption[];
 }
 
 /** Lista desplegable con el mismo estilo que `Field`. */
 export function SelectField({ label, error, options, className, ...props }: SelectFieldProps) {
+  // Id único para unir la etiqueta con el desplegable (accesibilidad).
   const id = useId();
   const errorId = `${id}-error`;
 

@@ -1,9 +1,11 @@
+/** Tabla de Métricas que compara los canales de venta. */
 import { channelLabels } from "@/config/labels";
 import { formatMoney, formatPercent } from "@/lib/format";
 import type { ChannelRow } from "../types";
 
 /** Comparación de canales: cuánto factura cada uno y cuánto deja. */
 export function ChannelsTable({ rows }: { rows: ChannelRow[] }) {
+  // Facturación de todos los canales, para la barrita y el porcentaje (|| 1 evita dividir por 0).
   const total = rows.reduce((sum, r) => sum + r.revenue, 0) || 1;
 
   return (

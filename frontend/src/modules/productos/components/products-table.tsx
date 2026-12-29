@@ -1,3 +1,4 @@
+/** Tabla con la lista de productos. */
 import { RowActions } from "@/components/ui/row-actions";
 import { Tooltip } from "@/components/ui/tooltip";
 import { formatCurrency } from "@/lib/format";
@@ -6,15 +7,20 @@ import type { Product } from "../types";
 import { StockBadge } from "./stock-badge";
 
 interface ProductsTableProps {
+  /** Productos a mostrar. */
   products: Product[];
   /** Ventas cobradas por producto. Si no se pasa, no se muestra el contador. */
   salesByProduct?: ReadonlyMap<ID, { sales: number; units: number }>;
+  /** Se llama al tocar el lápiz de una fila. */
   onEdit: (product: Product) => void;
+  /** Se llama al tocar el tacho de una fila. */
   onDelete: (product: Product) => void;
 }
 
+/** "1 unidad" o "N unidades". */
 const unitsLabel = (units: number) => (units === 1 ? "1 unidad" : `${units} unidades`);
 
+/** Dibuja la tabla: nombre (con unidades vendidas), precio, stock y acciones. */
 export function ProductsTable({ products, salesByProduct, onEdit, onDelete }: ProductsTableProps) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
@@ -60,6 +66,7 @@ export function ProductsTable({ products, salesByProduct, onEdit, onDelete }: Pr
   );
 }
 
+/** Número gris "(N)" al lado del nombre: unidades vendidas, con explicación al pasar el mouse. */
 function SalesCount({ summary }: { summary?: { units: number } }) {
   const units = summary?.units ?? 0;
 

@@ -1,5 +1,6 @@
 /** Tipos compartidos por todos los módulos. */
 
+/** Identificador único de un dato (un texto al azar, ej: "3f2a…"). */
 export type ID = string;
 
 /** Fecha en formato ISO 8601 (ej: "2026-12-11T18:00:00.000Z"). */
@@ -14,6 +15,7 @@ export type SalesChannel =
   | "instagram"
   | "otro";
 
+/** Medios de pago que se pueden registrar. */
 export type PaymentMethod =
   | "efectivo"
   | "transferencia"
@@ -25,7 +27,9 @@ export type PaymentMethod =
 /** Campos que tiene toda entidad guardada. */
 export interface BaseEntity {
   id: ID;
+  /** Cuándo se creó. */
   createdAt: ISODate;
+  /** Cuándo se modificó por última vez. */
   updatedAt: ISODate;
 }
 

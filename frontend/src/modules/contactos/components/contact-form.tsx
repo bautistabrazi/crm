@@ -1,3 +1,4 @@
+/** Formulario para cargar o editar un cliente o proveedor. */
 "use client";
 
 import { useState } from "react";
@@ -9,6 +10,7 @@ import type { NewEntity } from "@/lib/local-collection";
 import { contactKindLabels } from "../labels";
 import type { Contact, ContactKind } from "../types";
 
+/** Lo que devuelve el formulario: un contacto sin id ni fechas (las pone el store). */
 export type ContactFormValues = NewEntity<Contact>;
 
 interface ContactFormProps {
@@ -16,22 +18,31 @@ interface ContactFormProps {
   contact?: Contact;
   /** Tipo preseleccionado al crear (según la pestaña activa). */
   defaultKind?: ContactKind;
+  /** Se llama con los datos ya validados al guardar. */
   onSubmit: (values: ContactFormValues) => void;
+  /** Se llama al tocar "Cancelar". */
   onCancel: () => void;
 }
 
+/** Mensaje de error de cada campo que lo necesite. */
 type Errors = Partial<Record<"name" | "email", string>>;
 
+/** Opciones del desplegable "Tipo". */
 const kindOptions = (Object.keys(contactKindLabels) as ContactKind[]).map((value) => ({
   value,
   label: contactKindLabels[value],
 }));
 
+/** Forma mínima de un email: algo@algo.algo. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Devuelve el texto sin espacios de más, o undefined si quedó vacío. */
 const optional = (value: string) => value.trim() || undefined;
 
+/**
+ * Formulario de contacto. Guarda lo escrito en su propio estado y, al tocar
+ * el botón, valida nombre y email y entrega los datos a `onSubmit`.
+ */
 export function ContactForm({ contact, defaultKind = "cliente", onSubmit, onCancel }: ContactFormProps) {
   const [kind, setKind] = useState<ContactKind>(contact?.kind ?? defaultKind);
   const [name, setName] = useState(contact?.name ?? "");
@@ -44,7 +55,9 @@ export function ContactForm({ contact, defaultKind = "cliente", onSubmit, onCanc
   const [notes, setNotes] = useState(contact?.notes ?? "");
   const [errors, setErrors] = useState<Errors>({});
 
+  /** Valida y, si está todo bien, entrega los datos con los espacios de más recortados. */
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    // Evita que el navegador recargue la página, que es lo que hace un <form> por defecto.
     event.preventDefault();
 
     const newErrors: Errors = {};

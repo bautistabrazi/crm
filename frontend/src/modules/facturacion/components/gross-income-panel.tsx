@@ -1,3 +1,4 @@
+/** Panel de ingresos brutos: provincias con su alícuota y el impuesto estimado del mes. */
 "use client";
 
 import { useState } from "react";
@@ -15,15 +16,19 @@ import type { Invoice, Jurisdiction } from "../types";
 interface GrossIncomePanelProps {
   /** Facturas del mes elegido. */
   invoices: Invoice[];
+  /** Provincias cargadas; la primera es la principal. */
   jurisdictions: Jurisdiction[];
   /** IVA del mes: positivo = a pagar. */
   vatBalance: number;
 }
 
+/** Tabla por provincia y formulario para sumar otra provincia. */
 export function GrossIncomePanel({ invoices, jurisdictions, vatBalance }: GrossIncomePanelProps) {
+  // Provincias que todavía no se cargaron (para el desplegable de "sumar otra").
   const available = provinces.filter((p) => !jurisdictions.some((j) => j.province === p));
   const [province, setProvince] = useState<string>("");
   const [rate, setRate] = useState<number | undefined>(undefined);
+  // Cambia después de agregar, para vaciar el campo de la alícuota.
   const [formKey, setFormKey] = useState(0);
 
   const selected = available.includes(province as (typeof provinces)[number])
@@ -32,6 +37,7 @@ export function GrossIncomePanel({ invoices, jurisdictions, vatBalance }: GrossI
   const { rows, total } = grossIncome(invoices, jurisdictions);
   const vatToPay = Math.max(vatBalance, 0);
 
+  /** Agrega la provincia elegida con su alícuota y limpia el formulario. */
   function handleAdd(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selected || rate === undefined) return;
@@ -41,6 +47,7 @@ export function GrossIncomePanel({ invoices, jurisdictions, vatBalance }: GrossI
     setFormKey((k) => k + 1);
   }
 
+  /** Pide confirmación y quita la provincia; el mensaje avisa qué pasa con sus facturas. */
   function handleDelete(jurisdiction: Jurisdiction, isMain: boolean) {
     const message = isMain
       ? `¿Quitar ${jurisdiction.province}? Es la provincia principal: pasa a serlo la siguiente.`

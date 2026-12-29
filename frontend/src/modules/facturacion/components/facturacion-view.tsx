@@ -1,3 +1,4 @@
+/** Pantalla Facturación (/facturacion): calculadora de IVA e ingresos brutos del mes. */
 "use client";
 
 import { useState } from "react";
@@ -10,11 +11,13 @@ import { useInvoices, useJurisdictions } from "../store";
 import { GrossIncomePanel } from "./gross-income-panel";
 import { InvoicePanel } from "./invoice-panel";
 
+/** Pantalla de Facturación. Arriba se elige el mes; todo lo de abajo muestra ese mes. */
 export function FacturacionView() {
   const allInvoices = useInvoices();
   const jurisdictions = useJurisdictions();
   const [period, setPeriod] = useState(currentPeriod);
 
+  // Facturas del mes elegido, en el orden en que se cargaron.
   const invoices = allInvoices
     .filter((invoice) => invoice.period === period)
     .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));

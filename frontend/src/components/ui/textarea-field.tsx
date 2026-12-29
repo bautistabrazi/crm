@@ -1,7 +1,9 @@
 import { useId } from "react";
 import { cn } from "@/lib/cn";
 
+/** Acepta todo lo de un <textarea> común más la etiqueta. */
 interface TextareaFieldProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /** Etiqueta visible arriba del campo. */
   label: string;
 }
 

@@ -11,8 +11,12 @@ interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   suffix?: string;
 }
 
-/** Input con su etiqueta y mensaje de error. */
+/**
+ * Input con su etiqueta y mensaje de error.
+ * Acepta todo lo de un <input> común (value, onChange, type…).
+ */
 export function Field({ label, error, prefix, suffix, className, ...props }: FieldProps) {
+  // Id único para unir la etiqueta y el mensaje de error con el input (accesibilidad).
   const id = useId();
   const errorId = `${id}-error`;
 

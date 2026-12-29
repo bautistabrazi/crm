@@ -1,3 +1,4 @@
+/** Ranking de los productos más vendidos del período. */
 import { formatMoney, formatNumber } from "@/lib/format";
 import type { TopProduct } from "../types";
 

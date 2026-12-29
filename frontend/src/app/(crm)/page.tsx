@@ -1,8 +1,10 @@
+/** Pantalla de inicio (/): una tarjeta por módulo. */
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { modules } from "@/config/modules";
 import { BusinessName } from "@/modules/configuracion";
 
+/** Muestra el nombre del negocio y las tarjetas que llevan a cada módulo. */
 export default function HomePage() {
   return (
     <>

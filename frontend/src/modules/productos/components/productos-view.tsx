@@ -1,3 +1,4 @@
+/** Pantalla Productos (/productos): resumen de inventario, tabla y formulario. */
 "use client";
 
 import { useState } from "react";
@@ -24,18 +25,22 @@ interface ProductosViewProps {
   salesByProduct?: ReadonlyMap<ID, { sales: number; units: number }>;
 }
 
+/** Pantalla de Productos. */
 export function ProductosView({ salesByProduct }: ProductosViewProps) {
   const products = useProducts();
   const [form, setForm] = useState<FormState>(null);
 
+  // El producto que se está editando (si la ventana está abierta en modo edición).
   const editing = form !== null && form !== "new" ? form : undefined;
 
+  /** Guarda lo que devolvió el formulario (crea o edita) y cierra la ventana. */
   function handleSubmit(values: ProductFormValues) {
     if (editing) productsStore.update(editing.id, values);
     else productsStore.create(values);
     setForm(null);
   }
 
+  /** Pide confirmación y, si se acepta, elimina el producto. */
   function handleDelete(product: Product) {
     if (window.confirm(`¿Eliminar "${product.name}"? Esta acción no se puede deshacer.`)) {
       productsStore.remove(product.id);

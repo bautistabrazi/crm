@@ -1,3 +1,8 @@
+/**
+ * Cuentas de Métricas: facturación, ganancia, productos más vendidos, canales.
+ * Métricas no guarda datos: todo se calcula al vuelo a partir de las ventas.
+ * Son funciones puras, así se pueden mover al backend más adelante.
+ */
 import type { Product } from "@/modules/productos";
 import type { Sale, SaleItem } from "@/modules/ventas";
 import type { ID, SalesChannel } from "@/types/common";
@@ -18,13 +23,21 @@ import type {
 export const isCollected = (sale: Pick<Sale, "status">) =>
   sale.status === "pagada" || sale.status === "enviada" || sale.status === "entregada";
 
-/** Ventas cobradas dentro del rango. */
+/**
+ * Ventas cobradas dentro del rango.
+ *
+ * @param sales Todas las ventas.
+ * @param range Período (desde, hasta).
+ */
 export const collectedIn = (sales: Sale[], range: DateRange) =>
   sales.filter((sale) => isCollected(sale) && inRange(sale.date, range));
 
 /**
  * Por cada producto: en cuántas ventas cobradas aparece y cuántas unidades se vendieron.
  * Una venta con 12 tazas suma 1 venta y 12 unidades.
+ *
+ * @param sales Todas las ventas (acá se descartan las no cobradas).
+ * @returns Diccionario id de producto → ventas y unidades.
  */
 export function salesByProduct(sales: Sale[]): Map<ID, ProductSales> {
   const result = new Map<ID, ProductSales>();
@@ -48,8 +61,11 @@ export function salesByProduct(sales: Sale[]): Map<ID, ProductSales> {
 /** Un renglón de venta con su parte del descuento, la comisión y el envío. */
 interface ItemShare {
   item: SaleItem;
+  /** Parte del total cobrado (con el descuento repartido). */
   revenue: number;
+  /** Parte de la comisión. */
   fees: number;
+  /** Parte del envío. */
   shipping: number;
   /** undefined si el producto no tenía costo cargado al venderse. */
   cost?: number;
@@ -58,6 +74,7 @@ interface ItemShare {
 /**
  * Reparte el total, la comisión y el envío de la venta entre sus renglones,
  * según el peso de cada uno en el subtotal. Así se puede saber cuánto dejó cada producto.
+ * Ej: si una taza es el 25 % del subtotal, se lleva el 25 % de la comisión.
  */
 export function itemShares(sale: Sale): ItemShare[] {
   const subtotals = sale.items.map((item) => item.quantity * item.unitPrice);
@@ -74,7 +91,12 @@ export function itemShares(sale: Sale): ItemShare[] {
   });
 }
 
-/** Números principales. Recibe ventas ya filtradas (cobradas y del período). */
+/**
+ * Números principales: facturación, neto, costo, ganancia, margen, ticket promedio.
+ * La ganancia solo cuenta productos con costo cargado; los demás se informan aparte.
+ *
+ * @param sales Ventas ya filtradas (cobradas y del período, ver `collectedIn`).
+ */
 export function summarize(sales: Sale[]): Summary {
   const s: Summary = {
     salesCount: sales.length,
@@ -91,7 +113,9 @@ export function summarize(sales: Sale[]): Summary {
     averageTicket: 0,
     missingCost: [],
   };
+  // Facturación de los productos con costo: base para calcular el margen.
   let coveredRevenue = 0;
+  // Nombres de los productos vendidos sin costo cargado.
   const missing = new Set<string>();
 
   for (const sale of sales) {
@@ -120,7 +144,12 @@ export function summarize(sales: Sale[]): Summary {
   return s;
 }
 
-/** Variación porcentual (0,12 = +12 %). null si antes no hubo nada con qué comparar. */
+/**
+ * Variación porcentual (0,12 = +12 %). null si antes no hubo nada con qué comparar.
+ *
+ * @param current Valor del período actual.
+ * @param previous Valor del período anterior.
+ */
 export function change(current: number, previous: number): number | null {
   if (previous === 0) return null;
   return (current - previous) / Math.abs(previous);
@@ -129,13 +158,19 @@ export function change(current: number, previous: number): number | null {
 /**
  * Facturación por día dentro del rango (incluye los días sin ventas).
  * Si el rango es más largo que dos meses, agrupa por mes.
+ *
+ * @param sales Ventas ya filtradas.
+ * @param range Período del gráfico.
+ * @returns Un punto (barra) por día o por mes, en orden.
  */
 export function revenueOverTime(sales: Sale[], range: DateRange): DailyPoint[] {
   const byMonth = rangeDays(range) > 62;
   const points: DailyPoint[] = [];
   const index = new Map<string, DailyPoint>();
+  // Clave para agrupar: el mes o el día de la fecha.
   const keyOf = (d: Date) => (byMonth ? `${d.getFullYear()}-${d.getMonth()}` : d.toDateString());
 
+  // Primero se crea una barra vacía por cada día (o mes) del rango…
   let cursor = startOfDay(range.start);
   while (cursor < range.end) {
     const point = { date: cursor, revenue: 0, salesCount: 0 };
@@ -146,6 +181,7 @@ export function revenueOverTime(sales: Sale[], range: DateRange): DailyPoint[] {
       : addDays(cursor, 1);
   }
 
+  // …y después cada venta suma a la barra de su fecha.
   for (const sale of sales) {
     const point = index.get(keyOf(new Date(sale.date)));
     if (!point) continue;
@@ -155,7 +191,13 @@ export function revenueOverTime(sales: Sale[], range: DateRange): DailyPoint[] {
   return points;
 }
 
-/** Los productos más vendidos por unidades (a igual cantidad, el que más facturó). */
+/**
+ * Los productos más vendidos por unidades (a igual cantidad, el que más facturó).
+ *
+ * @param sales Ventas ya filtradas.
+ * @param products Catálogo, para mostrar el nombre actual de cada producto.
+ * @param limit Cuántos devolver (por defecto 5).
+ */
 export function topProducts(sales: Sale[], products: Product[], limit = 5): TopProduct[] {
   const names = new Map(products.map((p) => [p.id, p.name]));
   const rows = new Map<string, TopProduct>();
@@ -182,7 +224,11 @@ export function topProducts(sales: Sale[], products: Product[], limit = 5): TopP
     .slice(0, limit);
 }
 
-/** Facturación, gastos y ganancia por canal, de mayor a menor facturación. */
+/**
+ * Facturación, gastos y ganancia por canal, de mayor a menor facturación.
+ *
+ * @param sales Ventas ya filtradas.
+ */
 export function byChannel(sales: Sale[]): ChannelRow[] {
   const groups = new Map<SalesChannel, Sale[]>();
   for (const sale of sales) groups.set(sale.channel, [...(groups.get(sale.channel) ?? []), sale]);

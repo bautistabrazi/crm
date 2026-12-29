@@ -1,3 +1,4 @@
+/** Menú lateral del CRM (arriba en celulares): logo, nombre y enlaces a cada módulo. */
 "use client";
 
 import Link from "next/link";
@@ -7,6 +8,7 @@ import { modules } from "@/config/modules";
 import { cn } from "@/lib/cn";
 import { BusinessLogo, BusinessName } from "@/modules/configuracion";
 
+/** Enlaces del menú: Inicio, los módulos de `config/modules.ts` y Configuración. */
 const navItems = [
   { id: "inicio", label: "Inicio", href: "/", icon: HomeIcon },
   ...modules,
@@ -14,7 +16,9 @@ const navItems = [
   { id: "configuracion", label: "Configuración", href: "/configuracion", icon: SettingsIcon },
 ];
 
+/** Dibuja el menú y resalta la sección en la que estás. */
 export function Sidebar() {
+  // Dirección actual (ej: "/ventas/"), para saber qué enlace resaltar.
   const pathname = usePathname();
 
   // Con `trailingSlash` las rutas llegan como "/productos/".

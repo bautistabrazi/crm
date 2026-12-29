@@ -1,6 +1,13 @@
-/** Íconos de trazo, 20×20. Heredan el color del texto. */
+/**
+ * Íconos de trazo, 20×20. Heredan el color del texto.
+ * Cada función exportada es un ícono distinto; su nombre dice cuál es.
+ * El tamaño se cambia con `className` (por defecto "size-5").
+ */
+
+/** Acepta todo lo de un <svg> común. */
 type IconProps = React.SVGProps<SVGSVGElement>;
 
+/** Base común de todos los íconos: el <svg> con el grosor y el color de trazo. */
 function Icon({ children, className = "size-5", ...props }: IconProps) {
   return (
     <svg
@@ -19,6 +26,7 @@ function Icon({ children, className = "size-5", ...props }: IconProps) {
   );
 }
 
+/** Signo + (agregar). */
 export function PlusIcon({ className = "size-4", ...props }: IconProps) {
   return (
     <Icon className={className} strokeWidth={2} {...props}>
@@ -27,6 +35,7 @@ export function PlusIcon({ className = "size-4", ...props }: IconProps) {
   );
 }
 
+/** Casa (inicio). */
 export function HomeIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -35,6 +44,7 @@ export function HomeIcon(props: IconProps) {
   );
 }
 
+/** Carrito (Ventas). */
 export function CartIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -45,6 +55,7 @@ export function CartIcon(props: IconProps) {
   );
 }
 
+/** Personas (Clientes y proveedores). */
 export function UsersIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -55,6 +66,7 @@ export function UsersIcon(props: IconProps) {
   );
 }
 
+/** Caja (Productos). */
 export function BoxIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -64,6 +76,7 @@ export function BoxIcon(props: IconProps) {
   );
 }
 
+/** Gráfico de barras (Métricas). */
 export function ChartIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -73,6 +86,7 @@ export function ChartIcon(props: IconProps) {
   );
 }
 
+/** Libro contable (Contabilidad). */
 export function LedgerIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -82,6 +96,7 @@ export function LedgerIcon(props: IconProps) {
   );
 }
 
+/** Comprobante (Facturación). */
 export function ReceiptIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -91,6 +106,7 @@ export function ReceiptIcon(props: IconProps) {
   );
 }
 
+/** Lápiz (editar). */
 export function PencilIcon({ className = "size-4", ...props }: IconProps) {
   return (
     <Icon className={className} {...props}>
@@ -99,6 +115,7 @@ export function PencilIcon({ className = "size-4", ...props }: IconProps) {
   );
 }
 
+/** Tacho (eliminar). */
 export function TrashIcon({ className = "size-4", ...props }: IconProps) {
   return (
     <Icon className={className} {...props}>
@@ -107,6 +124,7 @@ export function TrashIcon({ className = "size-4", ...props }: IconProps) {
   );
 }
 
+/** Cruz (cerrar). */
 export function CloseIcon({ className = "size-4", ...props }: IconProps) {
   return (
     <Icon className={className} strokeWidth={2} {...props}>
@@ -115,6 +133,7 @@ export function CloseIcon({ className = "size-4", ...props }: IconProps) {
   );
 }
 
+/** Engranaje (Configuración). */
 export function SettingsIcon(props: IconProps) {
   return (
     <Icon viewBox="0 0 24 24" strokeWidth={1.9} {...props}>
@@ -124,6 +143,7 @@ export function SettingsIcon(props: IconProps) {
   );
 }
 
+/** Tilde (confirmado). */
 export function CheckIcon({ className = "size-4", ...props }: IconProps) {
   return (
     <Icon className={className} strokeWidth={2.2} {...props}>

@@ -1,3 +1,4 @@
+/** Tipos del módulo Facturación. */
 import type { BaseEntity } from "@/types/common";
 
 /** "emitida" = la hiciste vos (IVA débito); "recibida" = te la hicieron (IVA crédito). */
@@ -13,6 +14,7 @@ export interface Invoice extends BaseEntity {
   period: string;
   /** Importe neto, sin IVA. */
   net: number;
+  /** Alícuota de IVA. */
   rate: VatRate;
   /** Cliente, proveedor o concepto (opcional). */
   description?: string;
@@ -25,6 +27,7 @@ export interface Invoice extends BaseEntity {
 
 /** Provincia donde pagás ingresos brutos, con la alícuota que te corresponde. */
 export interface Jurisdiction extends BaseEntity {
+  /** Nombre de la provincia (de la lista de provinces.ts). */
   province: string;
   /** Alícuota en porcentaje (ej: 3,5 = 3,5 %). */
   rate: number;

@@ -1,3 +1,9 @@
+/**
+ * Dónde se guarda la configuración del negocio (nombre, logo, canales,
+ * comisiones, tema y color). A diferencia de los otros módulos no es una lista
+ * sino un único objeto, así que tiene su propio guardado en vez de usar
+ * `createLocalCollection`.
+ */
 "use client";
 
 import { useSyncExternalStore } from "react";
@@ -7,6 +13,7 @@ import type { ChannelFee, SalesChannel } from "@/types/common";
 import { accents, applyAppearance, SETTINGS_KEY, themes } from "./appearance";
 import type { Settings } from "./types";
 
+/** Configuración con la que arranca un negocio nuevo. */
 export const defaultSettings: Settings = {
   businessName: businessConfig.name,
   channels: businessConfig.channels,
@@ -15,9 +22,12 @@ export const defaultSettings: Settings = {
   accent: "verde",
 };
 
+// Funciones a avisar cuando cambia la configuración (las pantallas que la usan).
 const listeners = new Set<() => void>();
+// Copia en memoria de lo guardado, para no leer el navegador en cada consulta.
 let cache: Settings | null = null;
 
+/** Devuelve el número si es válido y no negativo; si no, 0. */
 const amount = (n: unknown) => (typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0);
 
 /** Se queda solo con comisiones de canales que existen y montos válidos. */
@@ -35,7 +45,12 @@ function parseChannelFees(value: unknown): Settings["channelFees"] {
   return result;
 }
 
-/** Lee lo guardado y descarta valores que ya no existen, para no romper la pantalla. */
+/**
+ * Lee lo guardado y descarta valores que ya no existen, para no romper la pantalla.
+ *
+ * @param raw Texto guardado en el navegador (null si nunca se guardó nada).
+ * @returns Configuración completa y válida; lo que falte o esté mal se completa con lo de fábrica.
+ */
 function parse(raw: string | null): Settings {
   try {
     const saved: Partial<Settings> = raw ? JSON.parse(raw) : {};
@@ -58,11 +73,13 @@ function parse(raw: string | null): Settings {
   }
 }
 
+/** Configuración actual (la lee del navegador solo la primera vez). */
 function read(): Settings {
   cache ??= parse(window.localStorage.getItem(SETTINGS_KEY));
   return cache;
 }
 
+/** Avisa a todas las pantallas que la configuración cambió. */
 function notify() {
   listeners.forEach((listener) => listener());
 }
@@ -83,6 +100,7 @@ export const settingsStore = {
   get: read,
   getServerSnapshot: () => defaultSettings,
 
+  /** Registra una función que se llama ante cada cambio; devuelve cómo darla de baja. */
   subscribe(listener: () => void) {
     if (listeners.size === 0) window.addEventListener("storage", onStorage);
     listeners.add(listener);
@@ -92,6 +110,10 @@ export const settingsStore = {
     };
   },
 
+  /**
+   * Cambia los campos indicados, los guarda, aplica el tema y avisa a las pantallas.
+   * Ej: `settingsStore.update({ theme: "oscuro" })`.
+   */
   update(changes: Partial<Settings>) {
     const next = { ...read(), ...changes };
     window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));

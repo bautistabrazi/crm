@@ -1,3 +1,7 @@
+/**
+ * Pantalla Configuración (/configuracion): nombre, logo, apariencia, canales y
+ * comisiones. No tiene botón de guardar: cada cambio se guarda al instante.
+ */
 "use client";
 
 import { useRef, useState } from "react";
@@ -15,8 +19,10 @@ import { settingsStore, useSettings } from "../store";
 import { BusinessLogo } from "./business-logo";
 import { ChannelFeesPanel } from "./channel-fees-panel";
 
+/** Todos los canales que existen, estén habilitados o no. */
 const allChannels = Object.keys(channelLabels) as SalesChannel[];
 
+/** Clases de los botones tipo "ficha" (tema, color, canal), según estén elegidos o no. */
 const chip = (selected: boolean) =>
   cn(
     "flex h-10 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors",
@@ -26,6 +32,7 @@ const chip = (selected: boolean) =>
       : "border-border text-muted hover:border-muted/40 hover:text-foreground",
   );
 
+/** Pantalla de Configuración. */
 export function ConfiguracionView() {
   const settings = useSettings();
   const update = settingsStore.update;
@@ -35,9 +42,14 @@ export function ConfiguracionView() {
   const name = nameDraft ?? settings.businessName;
   const nameError = nameDraft !== null && !nameDraft.trim() ? "Poné el nombre de tu negocio." : undefined;
 
+  // Selector de archivos oculto: el botón "Subir logo" lo abre.
   const fileInput = useRef<HTMLInputElement>(null);
   const [logoError, setLogoError] = useState<string>();
 
+  /**
+   * Se ejecuta al elegir una imagen: la achica, la guarda como logo o muestra el error.
+   * Al final vacía el selector para poder volver a elegir el mismo archivo.
+   */
   async function onLogoChange(file: File | undefined) {
     if (!file) return;
     setLogoError(undefined);
@@ -50,12 +62,14 @@ export function ConfiguracionView() {
     }
   }
 
+  /** Habilita o deshabilita un canal, manteniendo el orden original. Siempre queda al menos uno. */
   function toggleChannel(channel: SalesChannel) {
     const enabled = settings.channels.includes(channel);
     const next = allChannels.filter((c) => (c === channel ? !enabled : settings.channels.includes(c)));
     if (next.length > 0) update({ channels: next });
   }
 
+  /** Pide confirmación y vuelve toda la configuración a la de fábrica. */
   function reset() {
     if (window.confirm("¿Volver a la configuración original? Se pierden el nombre, el logo, los canales, las comisiones y los colores que elegiste.")) {
       setNameDraft(null);

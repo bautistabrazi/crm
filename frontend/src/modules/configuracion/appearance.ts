@@ -1,5 +1,10 @@
+/**
+ * Tema (claro/oscuro) y color principal del CRM: las opciones disponibles y
+ * cómo se aplican a la página.
+ */
 import type { AccentId, Settings, ThemePreference } from "./types";
 
+/** Nombre con el que se guarda la configuración en el navegador. */
 export const SETTINGS_KEY = "crm.configuracion";
 
 /** Paletas disponibles. Los colores reales están en globals.css ([data-accent]). */
@@ -12,15 +17,21 @@ export const accents: { id: AccentId; label: string; swatch: string }[] = [
   { id: "grafito", label: "Grafito", swatch: "#44505c" },
 ];
 
+/** Opciones de tema. "Según el dispositivo" sigue al modo oscuro del celular o la compu. */
 export const themes: { id: ThemePreference; label: string }[] = [
   { id: "claro", label: "Claro" },
   { id: "oscuro", label: "Oscuro" },
   { id: "sistema", label: "Según el dispositivo" },
 ];
 
+/** true si el dispositivo está en modo oscuro. */
 const prefersDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-/** Aplica el tema y el color al <html>; los estilos responden a esos atributos. */
+/**
+ * Aplica el tema y el color al <html>; los estilos de globals.css responden a esos atributos.
+ *
+ * @param settings Tema y color elegidos en Configuración.
+ */
 export function applyAppearance({ theme, accent }: Pick<Settings, "theme" | "accent">) {
   const dark = theme === "oscuro" || (theme === "sistema" && prefersDark());
   document.documentElement.dataset.theme = dark ? "dark" : "light";

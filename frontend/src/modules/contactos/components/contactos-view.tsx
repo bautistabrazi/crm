@@ -1,3 +1,4 @@
+/** Pantalla Clientes y proveedores (/contactos): resumen, filtro, tabla y formulario. */
 "use client";
 
 import { useState } from "react";
@@ -15,29 +16,36 @@ import { ContactsTable } from "./contacts-table";
 
 /** null = cerrado, "new" = creando, Contact = editando ese contacto. */
 type FormState = null | "new" | Contact;
+/** Qué contactos se muestran. */
 type Filter = "todos" | ContactKind;
 
+/** Botones del filtro, con su texto. */
 const filters: { value: Filter; label: string }[] = [
   { value: "todos", label: "Todos" },
   { value: "cliente", label: "Clientes" },
   { value: "proveedor", label: "Proveedores" },
 ];
 
+/** Pantalla de Clientes y proveedores. */
 export function ContactosView() {
   const contacts = useContacts();
   const [form, setForm] = useState<FormState>(null);
   const [filter, setFilter] = useState<Filter>("todos");
 
+  // El contacto que se está editando (si la ventana está abierta en modo edición).
   const editing = form !== null && form !== "new" ? form : undefined;
+  // Contactos del filtro elegido, en orden alfabético.
   const visible = (filter === "todos" ? contacts : contacts.filter((c) => c.kind === filter))
     .toSorted((a, b) => a.name.localeCompare(b.name, "es"));
 
+  /** Guarda lo que devolvió el formulario (crea o edita) y cierra la ventana. */
   function handleSubmit(values: ContactFormValues) {
     if (editing) contactsStore.update(editing.id, values);
     else contactsStore.create(values);
     setForm(null);
   }
 
+  /** Pide confirmación y, si se acepta, elimina el contacto. */
   function handleDelete(contact: Contact) {
     if (window.confirm(`¿Eliminar a "${contact.name}"? Esta acción no se puede deshacer.`)) {
       contactsStore.remove(contact.id);

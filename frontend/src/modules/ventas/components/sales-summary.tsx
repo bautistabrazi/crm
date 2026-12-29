@@ -1,9 +1,13 @@
+/** Los cuatro números de arriba de la pantalla de ventas. */
 import { StatStrip } from "@/components/ui/stat-strip";
 import { formatCurrency } from "@/lib/format";
 import { isActive } from "../calc";
 import type { Sale } from "../types";
 
-/** Indicadores de las ventas (las canceladas no cuentan). */
+/**
+ * Indicadores de las ventas (las canceladas no cuentan): cantidad, facturado,
+ * ticket promedio y lo pendiente de cobro (resaltado si hay).
+ */
 export function SalesSummary({ sales }: { sales: Sale[] }) {
   const active = sales.filter(isActive);
   const billed = active.reduce((sum, s) => sum + s.total, 0);

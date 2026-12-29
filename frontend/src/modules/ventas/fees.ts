@@ -1,9 +1,12 @@
+/** Cálculo de la comisión que cobra cada canal (Mercado Libre, Tiendanube…) por venta. */
 import type { Product } from "@/modules/productos";
 import type { ChannelFee, ID, SalesChannel } from "@/types/common";
 import type { Sale, SaleItem } from "./types";
 
+/** Comisión general de cada canal, como está en Configuración. */
 export type ChannelFees = Partial<Record<SalesChannel, ChannelFee>>;
 
+/** Resultado del cálculo de comisión. */
 export interface FeeEstimate {
   /** Comisión calculada para la venta. */
   amount: number;
@@ -11,6 +14,7 @@ export interface FeeEstimate {
   configured: boolean;
 }
 
+/** true si la comisión tiene algún monto mayor a 0. */
 const hasValue = (fee: Partial<ChannelFee> | undefined) =>
   !!fee && Object.values(fee).some((n) => typeof n === "number" && n > 0);
 
@@ -20,6 +24,11 @@ const hasValue = (fee: Partial<ChannelFee> | undefined) =>
  * Por cada producto: porcentaje sobre lo que pagó el cliente (con el descuento
  * repartido entre los productos) + monto fijo por unidad. Si el producto tiene
  * una comisión propia para ese canal, se usa esa. Al final se suma el monto fijo por venta.
+ *
+ * @param sale Canal, productos y total de la venta.
+ * @param channelFees Comisiones generales por canal (Configuración).
+ * @param productById Productos por id, para buscar su comisión propia.
+ * @returns El monto (redondeado a centavos) y si había algo configurado.
  */
 export function estimateFees(
   sale: Pick<Sale, "channel" | "items" | "total">,
@@ -27,6 +36,7 @@ export function estimateFees(
   productById: Map<ID, Pick<Product, "channelFees">>,
 ): FeeEstimate {
   const general = channelFees[sale.channel];
+  // Comisión propia del producto de un renglón en este canal (si la tiene).
   const own = (item: SaleItem) =>
     item.productId ? productById.get(item.productId)?.channelFees?.[sale.channel] : undefined;
 
@@ -51,6 +61,9 @@ export function estimateFees(
 /**
  * Ventas ya cargadas sin comisión que, con la configuración actual, deberían tenerla.
  * Las que ya tienen una comisión escrita no se tocan.
+ * La usa el botón "Completar comisiones" de Ventas.
+ *
+ * @returns Cada venta a completar con la comisión que le corresponde.
  */
 export function salesMissingFees(
   sales: Sale[],

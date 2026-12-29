@@ -1,3 +1,7 @@
+/**
+ * Dónde se guardan las ventas. Además de guardar, mantiene el stock de
+ * Productos al día: crear, editar o eliminar una venta suma o resta unidades.
+ */
 "use client";
 
 import { useSyncExternalStore } from "react";
@@ -21,6 +25,7 @@ export type SaleInput = Omit<NewEntity<Sale>, "number">;
 /**
  * Ajusta el stock de los productos según cómo cambia una venta.
  * `before` es la venta como estaba y `after` como queda (undefined = no existe).
+ * Solo se mueve la diferencia: si una venta pasa de 2 a 3 tazas, se descuenta 1.
  */
 function syncStock(before: Sale | NewEntity<Sale> | undefined, after: SaleInput | undefined) {
   const previous = stockUsage(before);
@@ -37,16 +42,19 @@ function syncStock(before: Sale | NewEntity<Sale> | undefined, after: SaleInput 
 
 /** Ventas guardadas. Al crear, editar o eliminar, el stock de productos se actualiza. */
 export const salesStore = {
+  // Lectura y aviso de cambios: iguales a los de cualquier colección.
   getAll: collection.getAll,
   getServerSnapshot: collection.getServerSnapshot,
   subscribe: collection.subscribe,
 
+  /** Registra una venta nueva con el número siguiente y descuenta su stock. */
   create(data: SaleInput): Sale {
     const number = Math.max(0, ...collection.getAll().map((s) => s.number)) + 1;
     syncStock(undefined, data);
     return collection.create({ ...data, number });
   },
 
+  /** Reemplaza los datos de una venta y ajusta el stock por la diferencia. */
   update(id: ID, data: SaleInput) {
     const current = collection.getAll().find((s) => s.id === id);
     if (!current) return;
@@ -68,6 +76,10 @@ export const salesStore = {
   },
 };
 
+/**
+ * Hook de React con la lista de ventas.
+ * La pantalla que lo usa se vuelve a dibujar sola ante cada cambio.
+ */
 export function useSales(): Sale[] {
   return useSyncExternalStore(
     salesStore.subscribe,
@@ -76,7 +88,7 @@ export function useSales(): Sale[] {
   );
 }
 
-/** Vuelve a cargar las ventas de ejemplo (no tocan el stock). */
+/** Vuelve a cargar las ventas de ejemplo (no tocan el stock), numeradas después de la última. */
 export function loadDemoSales() {
   const start = Math.max(0, ...collection.getAll().map((s) => s.number));
   const demo = buildDemoSales(productsStore.getAll(), contactsStore.getAll())

@@ -1,3 +1,4 @@
+/** Datos de ejemplo del módulo Clientes y proveedores. */
 import type { NewEntity } from "@/lib/local-collection";
 import type { Contact } from "./types";
 

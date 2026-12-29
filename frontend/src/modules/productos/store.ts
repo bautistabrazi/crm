@@ -1,3 +1,4 @@
+/** Dónde se guardan los productos. */
 "use client";
 
 import { useSyncExternalStore } from "react";
@@ -11,7 +12,10 @@ export const productsStore = createLocalCollection<Product>("crm.productos", {
   seed: () => demoProducts,
 });
 
-/** Lista de productos; se actualiza sola cuando se crean, editan o eliminan. */
+/**
+ * Hook de React con la lista de productos.
+ * La pantalla que lo usa se vuelve a dibujar sola cuando se crean, editan o eliminan.
+ */
 export function useProducts(): Product[] {
   return useSyncExternalStore(
     productsStore.subscribe,

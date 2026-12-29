@@ -1,3 +1,4 @@
+/** Formulario para cargar o editar un producto, con su comisión propia por canal. */
 "use client";
 
 import { useState } from "react";
@@ -11,6 +12,7 @@ import { useSettings } from "@/modules/configuracion";
 import type { ProductChannelFee, SalesChannel } from "@/types/common";
 import type { Product } from "../types";
 
+/** Comisiones propias del producto, por canal. */
 type ProductFees = NonNullable<Product["channelFees"]>;
 
 /** Saca los canales que quedaron sin valores, para no guardar objetos vacíos. */
@@ -21,24 +23,34 @@ function cleanFees(fees: ProductFees): ProductFees | undefined {
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
+/** Lo que devuelve el formulario al guardar. */
 export interface ProductFormValues {
   name: string;
   price: number;
+  /** Vacío = sin costo cargado (distinto de costo 0). */
   cost?: number;
   stock: number;
   notes?: string;
+  /** Vacío = usa las comisiones generales de Configuración. */
   channelFees?: ProductFees;
 }
 
 interface ProductFormProps {
   /** Si se pasa, el formulario edita ese producto; si no, crea uno nuevo. */
   product?: Product;
+  /** Se llama con los datos ya validados al guardar. */
   onSubmit: (values: ProductFormValues) => void;
+  /** Se llama al tocar "Cancelar". */
   onCancel: () => void;
 }
 
+/** Mensaje de error de cada campo que lo necesite. */
 type Errors = Partial<Record<"name" | "price" | "cost" | "stock", string>>;
 
+/**
+ * Formulario de producto. Muestra en vivo la ganancia por unidad cuando hay
+ * precio y costo, y permite cargar una comisión distinta por canal.
+ */
 export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
   // Los inputs se manejan como texto y se convierten a número al guardar.
   const [name, setName] = useState(product?.name ?? "");
@@ -49,6 +61,13 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
   const [channelFees, setChannelFees] = useState<ProductFees>(product?.channelFees ?? {});
   const settings = useSettings();
 
+  /**
+   * Cambia un valor de la comisión propia de un canal.
+   *
+   * @param channel Canal que se está editando.
+   * @param field Porcentaje o fijo por unidad.
+   * @param value Valor nuevo (vacío = usar el general del canal).
+   */
   function changeFee(channel: SalesChannel, field: keyof ProductChannelFee, value: number | undefined) {
     setChannelFees((current) => ({ ...current, [channel]: { ...current[channel], [field]: value } }));
   }
@@ -69,7 +88,9 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
         }
       : null;
 
+  /** Convierte los textos a números, valida y, si está todo bien, entrega los datos. */
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    // Evita que el navegador recargue la página, que es lo que hace un <form> por defecto.
     event.preventDefault();
 
     const values: ProductFormValues = {
