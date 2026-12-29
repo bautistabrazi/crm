@@ -1,3 +1,7 @@
+/**
+ * Pantalla completa de Contabilidad (/contabilidad): selector de período,
+ * resumen, filtro, tabla de movimientos y ventana para cargar egresos.
+ */
 "use client";
 
 import { useMemo, useState } from "react";
@@ -20,22 +24,28 @@ import { MovementsTable } from "./movements-table";
 
 /** null = cerrado, "new" = creando, Expense = editando ese egreso. */
 type FormState = null | "new" | Expense;
+/** Qué movimientos se muestran en la tabla. */
 type Filter = "todos" | MovementType;
 
+/** Botones del filtro, con su texto. */
 const filters: { value: Filter; label: string }[] = [
   { value: "todos", label: "Todos" },
   { value: "ingreso", label: "Ingresos" },
   { value: "egreso", label: "Egresos" },
 ];
 
+/** Pantalla de Contabilidad. */
 export function ContabilidadView() {
+  // Datos guardados: la pantalla se actualiza sola cuando cambian.
   const sales = useSales();
   const expenses = useExpenses();
   const contacts = useContacts();
+  // Estado de la pantalla: período elegido, filtro y si la ventana del formulario está abierta.
   const [period, setPeriod] = useState<PeriodId>("mes");
   const [filter, setFilter] = useState<Filter>("todos");
   const [form, setForm] = useState<FormState>(null);
 
+  // useMemo guarda el resultado y solo lo recalcula si cambian las ventas, los egresos o el período.
   const movements = useMemo(
     () => movementsIn(sales, expenses, periodRange(period)),
     [sales, expenses, period],
@@ -46,17 +56,20 @@ export function ContabilidadView() {
 
   const editing = form !== null && form !== "new" ? form : undefined;
 
+  /** Guarda lo que devolvió el formulario (crea o edita) y cierra la ventana. */
   function handleSubmit(values: ExpenseFormValues) {
     if (editing) expensesStore.update(editing.id, values);
     else expensesStore.create(values);
     setForm(null);
   }
 
+  /** Pide confirmación y, si se acepta, elimina el egreso. */
   function handleDelete(expense: Expense) {
     const message = `¿Eliminar el egreso de ${formatCurrency(expense.amount)} del ${formatDate(expense.date)}? Esta acción no se puede deshacer.`;
     if (window.confirm(message)) expensesStore.remove(expense.id);
   }
 
+  // Mensaje cuando la tabla queda vacía, según el filtro elegido.
   const emptyMessage =
     filter === "ingreso"
       ? `No hay ventas cobradas en este período (${periodLabel}).`
