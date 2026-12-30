@@ -1,12 +1,22 @@
+/**
+ * Cuentas de Contabilidad. Son funciones "puras": reciben datos y devuelven
+ * un resultado, sin guardar nada ni tocar la pantalla. Por eso se pueden
+ * mover tal cual al backend más adelante.
+ */
 import { inRange, isCollected, type DateRange } from "@/modules/metricas";
 import { saleNet, type Sale } from "@/modules/ventas";
 import type { Expense, Movement, MovementsSummary } from "./types";
 
 /**
- * Movimientos del rango, más recientes primero.
- * Ingresos: ventas cobradas (pagadas, enviadas, entregadas), por lo que queda
- * después de la comisión y el envío, que es lo que entra a la cuenta.
- * Egresos: los cargados a mano.
+ * Arma la lista de movimientos de un período, más recientes primero.
+ * - Ingresos: ventas cobradas (pagadas, enviadas, entregadas), por lo que queda
+ *   después de la comisión y el envío, que es lo que entra a la cuenta.
+ * - Egresos: los cargados a mano.
+ *
+ * @param sales Todas las ventas (las pendientes y canceladas se descartan acá).
+ * @param expenses Todos los egresos cargados.
+ * @param range Período a mostrar (desde, hasta).
+ * @returns Ingresos y egresos mezclados y ordenados por fecha.
  */
 export function movementsIn(sales: Sale[], expenses: Expense[], range: DateRange): Movement[] {
   const income: Movement[] = sales
@@ -41,6 +51,12 @@ export function movementsIn(sales: Sale[], expenses: Expense[], range: DateRange
   );
 }
 
+/**
+ * Suma los movimientos para los números de arriba de la pantalla.
+ *
+ * @param movements Movimientos ya filtrados por período (ver `movementsIn`).
+ * @returns Total de ingresos, de egresos, el resultado y cuántos hay de cada uno.
+ */
 export function summarizeMovements(movements: Movement[]): MovementsSummary {
   let income = 0;
   let expenses = 0;

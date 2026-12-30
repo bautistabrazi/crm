@@ -1,3 +1,7 @@
+/**
+ * Tabla de movimientos de Contabilidad: ventas cobradas (ingresos) y egresos.
+ * Solo dibuja: los datos ya llegan filtrados y ordenados desde la pantalla.
+ */
 import { RowActions } from "@/components/ui/row-actions";
 import { channelLabels, paymentMethodLabels } from "@/config/labels";
 import { cn } from "@/lib/cn";
@@ -7,12 +11,20 @@ import { expenseCategoryShort } from "../labels";
 import type { Expense, Movement } from "../types";
 
 interface MovementsTableProps {
+  /** Movimientos a mostrar, en el orden en que deben aparecer. */
   movements: Movement[];
+  /** Para mostrar el nombre del proveedor de cada egreso. */
   contacts: Contact[];
+  /** Se llama al tocar el lápiz de un egreso. */
   onEdit: (expense: Expense) => void;
+  /** Se llama al tocar el tacho de un egreso. */
   onDelete: (expense: Expense) => void;
 }
 
+/**
+ * Texto del recuadro que aparece al pasar el mouse por el monto de una venta:
+ * total cobrado, comisión y envío, uno por línea.
+ */
 function saleBreakdown(m: Extract<Movement, { type: "ingreso" }>): string {
   const parts = [`Total cobrado: ${formatCurrency(m.total)}`];
   if (m.fees) parts.push(`Comisión: −${formatCurrency(m.fees)}`);
@@ -20,7 +32,12 @@ function saleBreakdown(m: Extract<Movement, { type: "ingreso" }>): string {
   return parts.join("\n");
 }
 
+/**
+ * Dibuja la tabla. Las ventas no tienen botones de editar ni eliminar porque
+ * vienen de Ventas: se cambian desde allá.
+ */
 export function MovementsTable({ movements, contacts, onEdit, onDelete }: MovementsTableProps) {
+  // Diccionario id → nombre, para buscar rápido el proveedor de cada egreso.
   const contactName = new Map(contacts.map((c) => [c.id, c.name]));
 
   return (
