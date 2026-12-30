@@ -3,19 +3,17 @@
  * Next.js lo usa para todas las páginas; cada página se dibuja en `children`.
  */
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { appearanceScript } from "@/modules/configuracion/appearance";
 import "./globals.css";
 
-/** Títulos, marca y montos destacados. */
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-});
-
-/** Texto de la interfaz. */
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
+/**
+ * Inter: la única fuente del CRM, para textos, títulos y montos.
+ * Es de ancho variable, así que se cargan todos los grosores (400 a 700) en un solo archivo.
+ * Next.js la descarga al compilar y la sirve junto con el sitio (no depende de Google al abrir la página).
+ */
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -31,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${bricolage.variable} ${instrumentSans.variable} h-full antialiased`}
+      className={`${inter.variable} h-full antialiased`}
       // El script de abajo pone el tema y el color antes de que cargue React.
       suppressHydrationWarning
     >
